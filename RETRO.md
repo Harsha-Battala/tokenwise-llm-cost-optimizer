@@ -1,9 +1,11 @@
 # Retrospective
 
-_Filled on Day 6 from real notes. Five answers, 150-400 words each._
+Not written yet. I fill this in on Day 6 from real notes, one answer at a time.
 
-1. The hardest bug you hit, and how you found it.
-2. A decision you reversed during the week, and what changed your mind.
-3. How your intake prompt evolved: one input that broke an early version and the fix.
-4. How you used AI coding tools: which, for what, what you did not trust them with, and one time they were wrong and you caught it.
-5. Self-rating 1-10 on discipline, code quality, design sense, problem-solving, product thinking, one sentence of reasoning each.
+Five questions, 150 to 400 words each:
+
+1. The hardest bug I hit, and how I found it: what I suspected, what I tried, what worked.
+2. A decision I reversed during the week, and what changed my mind.
+3. How my intake prompt evolved. Show one input that broke an early version and how I fixed it.
+4. How I used AI coding tools: which ones, for what, what I did not trust them with, and one time they were wrong and I caught it.
+5. Self-rating from 1 to 10 on discipline, code quality, design sense, problem-solving and product thinking, with one sentence of reasoning each.

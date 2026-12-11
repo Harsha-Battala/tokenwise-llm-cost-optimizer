@@ -1,11 +1,11 @@
 # Tests
 
-_Filled on Day 2 onward. Every automated test: file name, what it covers, how to run it._
+Grows as I write the engine. Every automated test goes here with its file name, what it covers, and how to run it.
 
-Minimum: 8 tests. At least 5 on the cost engine (including one proving levers are not double-counted), at least 2 on validating LLM output.
+Minimum for submission: 8 tests. At least 5 on the cost engine, including one that proves levers are not double-counted. At least 2 on validating LLM output.
 
-Run all: `npm test`
+Run all of them with `npm test`.
 
 | File | Covers |
 | --- | --- |
-| `src/lib/__tests__/smoke.test.ts` | Day 1 smoke test: Vitest and Zod are wired up. |
+| `src/lib/__tests__/smoke.test.ts` | Day 1 smoke test. Checks that Vitest runs and Zod parses and rejects input. |
