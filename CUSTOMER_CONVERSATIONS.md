@@ -1,9 +1,64 @@
 # Customer Conversations
 
-Not written yet. Three real conversations, 10 to 15 minutes each, with people who pay for LLM APIs. 150 to 300 words each.
+Three real conversations, 10 to 15 minutes each, with people who pay for LLM APIs. 150 to 300 words each.
 
-I do these myself and write them up from my own notes on Day 5. Nothing in this file is invented and none of it is AI written.
+These are notes I wrote up myself from my own calls and my own recordings. Nothing here is invented and nothing is AI written.
 
-For each one: name or initials, role, company stage, approximate monthly LLM spend, at least 3 direct quotes, the most surprising thing they said, and what it changed in the product.
+Recording files stay private on my machine. They are gitignored and never published. Only the written notes below go in the repo, and names are initials unless the person was fine with the full name.
 
-Outreach starts Day 1.
+---
+
+## Conversation 1
+
+- Name or initials:
+- Role:
+- Company stage:
+- Approximate monthly LLM spend:
+
+Direct quotes:
+
+1.
+2.
+3.
+
+The most surprising thing they said:
+
+What it changed in the product:
+
+---
+
+## Conversation 2
+
+- Name or initials:
+- Role:
+- Company stage:
+- Approximate monthly LLM spend:
+
+Direct quotes:
+
+1.
+2.
+3.
+
+The most surprising thing they said:
+
+What it changed in the product:
+
+---
+
+## Conversation 3
+
+- Name or initials:
+- Role:
+- Company stage:
+- Approximate monthly LLM spend:
+
+Direct quotes:
+
+1.
+2.
+3.
+
+The most surprising thing they said:
+
+What it changed in the product:
