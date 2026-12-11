@@ -1,8 +1,10 @@
 # Pricing Sources
 
-_Every price used in the engine, copied from the official page during submission week, with the date actually checked._
+Every price used in the engine goes here, copied from the official page during submission week, with the date actually checked.
 
-Format per provider:
+> **Status:** not started. Prices are added on Day 2, one section per provider. Nothing here is a placeholder to be deleted — this file is the required format.
+
+Per provider, use exactly this shape:
 
 ```markdown
 ## Anthropic

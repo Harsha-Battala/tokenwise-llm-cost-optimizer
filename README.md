@@ -10,16 +10,16 @@ It is built for engineers and founders who are paying for LLM APIs and have neve
 
 ## Live
 
-- Deployed: _add Vercel URL on Day 1_
-- Repo: https://github.com/<your-username>/tokenwise-llm-cost-optimizer
+- Repo: https://github.com/Harsha-Battala/tokenwise-llm-cost-optimizer
+- Deployed: not deployed yet (Day 1, pending Vercel import)
 
 ## Screenshots
 
-_3+ screenshots on Day 6._
+Not captured yet — due Day 6.
 
 ## Demo video
 
-_Add link on Day 6._
+Not recorded yet — due Day 6.
 
 ## Quick start
 
@@ -49,4 +49,4 @@ Push to `main` and Vercel builds automatically. Set the same environment variabl
 
 ## Decisions
 
-_Five trade-offs, written on Day 6._
+To be written on Day 6: five trade-offs and why they were made.
