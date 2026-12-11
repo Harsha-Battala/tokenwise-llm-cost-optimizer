@@ -6,12 +6,12 @@ TokenWise is a free tool that tells you what your LLM API workload should cost. 
 
 It is built for engineers and founders who pay for LLM APIs and have not revisited their model choice since launch.
 
-Status: Day 1 scaffold. The app is deployed and empty. Features land Day 2 to 6.
+Status: Day 1 scaffold. Deployed and empty. Features land Day 2 to 6.
 
 ## Live
 
 - Repo: https://github.com/Harsha-Battala/tokenwise-llm-cost-optimizer
-- Deployed: not deployed yet (Day 1, pending Vercel import)
+- Deployed: https://tokenwise-llm.vercel.app
 
 ## Screenshots
 
