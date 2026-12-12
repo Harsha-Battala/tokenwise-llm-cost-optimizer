@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
@@ -23,12 +23,12 @@ const appUrl =
       : "http://localhost:3000");
 
 const description =
-  "TokenWise finds the models that meet your quality bar and the pricing levers you are missing — prompt caching, batch pricing and routing — then shows your real monthly and annual savings.";
+  "TokenWise finds the models that meet your quality bar and the pricing levers you are missing: prompt caching, batch pricing and routing. Then it shows your real monthly and annual savings.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "TokenWise — Make Every Token Count",
+    default: "TokenWise â€” Make Every Token Count",
     template: "%s | TokenWise",
   },
   description,
@@ -37,12 +37,12 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "TokenWise",
-    title: "TokenWise — Make Every Token Count",
+    title: "TokenWise â€” Make Every Token Count",
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "TokenWise — Make Every Token Count",
+    title: "TokenWise â€” Make Every Token Count",
     description,
   },
 };
@@ -57,3 +57,4 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
+

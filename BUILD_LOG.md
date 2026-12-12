@@ -1,6 +1,6 @@
 # Build Log
 
-## Day 1 — 2026-12-11
+## Day 1 - 2026-12-11
 
 **Hours worked:** 3.5
 
@@ -12,10 +12,26 @@
 
 **Tomorrow:** Verify prices on the official pages into PRICING_SOURCES.md, write the typed pricing data for six providers, and build the pure cost engine with at least five tests including a no-double-count proof.
 
+## Day 2 - 2026-12-12
+
+**Hours worked:** 4
+
+**Shipped today:** Built the price table and the cost engine. 17 models across OpenAI, Anthropic, Google, Mistral, DeepSeek and Groq, each with input and output prices, cache read and write prices, a batch discount, a source URL and the date I checked it. Wrote PRICING_SOURCES.md and MODEL_TIERS.md from the same pass. The engine is pure TypeScript with no network and no AI: base model first (downgrade or routing, whichever saves more without breaking the quality gate), then caching, then batch on the waitable share, then the 20% Meterline discount. It returns a per-lever breakdown whose parts add up to the total by construction. 20 engine tests now, 22 with the Day 1 smoke tests. Also wrote the landing copy, the architecture note and first versions of GTM, unit economics and metrics, because the calendar only has four working days left.
+
+**Learned:** Three things about the current market changed the design. Llama 3.1 8B and 3.3 70B on Groq now show Contact Sales, so the commonly cited Llama option has no public price and the open-weight slot went to GPT-OSS. DeepSeek lists two models, not three, so there is no true mid-tier to include. And Gemini 4 uses implicit caching only, so there is no separate write fee. Re-checking every rate against the provider pages caught that "no fee" is not "free": a cache miss is still billed at the input rate, and the data file had stored the write price as zero, which would have invented a saving on every Gemini line. The write price is now the input price, and a test rejects any caching model whose write price is zero. The bigger design lesson: a provider's flagship is not automatically a frontier model. Mistral Large 4 is the flagship and still priced at $0.70/$2.10, which is mid-tier money, so lineup position and quality tier had to become separate fields. Keeping them as one field would have let the engine downgrade a frontier line to a model that is not frontier. One correction came from reading the OpenAI page properly: batch and long-context rates are published as separate tabs, not missing. Batch is 50% and lands exactly on the discount the engine applies; long context is up to 2x and is deliberately not modelled, because a single cost line in this tool is not a 272K-token prompt. PRICING_SOURCES.md now records the long-context rows next to the standard ones instead of claiming they do not exist.
+
+**Stuck on:** One of three conversations is done, with a founder who self-hosts most of his inference. Two to go. Nothing in the code is blocking.
+
+**Tomorrow:** The multi-line workload form with validation and localStorage, the results page with the three honest states, and the lever contribution chart.
+
 ## Assumptions
 
-- Meterline's committed-use discount is a flat 20% off list price.
+- Meterline's committed-use discount is a flat 20% off list price, applied last.
 - Routing split is 70% of easy requests to the small model and 30% staying on the current model.
 - All prices are in US dollars.
 - A month is 30 days.
 - One token estimate is used across all providers.
+- The cache hit rate is 90% of the repeated prefix. The other 10% is billed as a cache write.
+- Lever savings are exact differences between stages, with no safety margin added.
+- Quality tiers are global capability bands, not a provider's internal ranking. A flagship can be Tier 2.
+- A provider with no published cache or batch price gets zero saving from that lever, never an assumed discount.

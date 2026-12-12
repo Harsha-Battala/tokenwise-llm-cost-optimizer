@@ -1,4 +1,4 @@
-const levers = [
+﻿const levers = [
   {
     title: "Right-size the model",
     body: "See which cheaper models still clear your quality bar for each task type, backed by public benchmarks.",
@@ -32,7 +32,7 @@ export default function Home() {
 
           <p className="max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl">
             Most teams pick one model at launch and never revisit it. TokenWise
-            shows what your LLM workload should cost — and exactly which levers
+            shows what your LLM workload should cost â€” and exactly which levers
             get you there.
           </p>
 
@@ -71,3 +71,4 @@ export default function Home() {
     </main>
   );
 }
+

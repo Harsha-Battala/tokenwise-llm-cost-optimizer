@@ -48,3 +48,7 @@ next-env.d.ts
 *.wav
 *.ogg
 *.webm
+
+# chat exports used to write the customer notes up
+/conversations/
+*.chat.txt
