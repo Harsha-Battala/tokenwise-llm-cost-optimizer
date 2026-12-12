@@ -2,34 +2,24 @@
 
 Make Every Token Count.
 
-TokenWise is a free tool that tells you what your LLM API workload should cost. Describe your workload in plain English or fill in the form, and get an instant, deterministic breakdown of the models that would meet your quality bar, the pricing levers you are missing (prompt caching, batch pricing, routing), and your total monthly and annual savings.
+TokenWise is a free tool that tells you what your LLM API workload should cost. Describe the workload in plain English or fill in the form, and get an instant, deterministic breakdown of the models that meet your quality bar, the pricing levers you are missing, and your monthly and annual savings.
 
 It is built for engineers and founders who pay for LLM APIs and have not revisited their model choice since launch.
-
-Status: Day 1 scaffold. Deployed and empty. Features land Day 2 to 6.
 
 ## Live
 
 - Repo: https://github.com/Harsha-Battala/tokenwise-llm-cost-optimizer
 - Deployed: https://tokenwise-llm.vercel.app
 
-## Screenshots
-
-Not captured yet. Due Day 6.
-
-## Demo video
-
-Not recorded yet. Due Day 6.
-
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in your own values
-npm run dev                  # http://localhost:3000
+cp .env.example .env.local
+npm run dev
 ```
 
-Useful scripts:
+The app runs at http://localhost:3000. The manual form needs no environment variables. The AI intake and the email step need the keys listed in `.env.example`.
 
 | Command | What it does |
 | --- | --- |
@@ -39,14 +29,26 @@ Useful scripts:
 | `npm run typecheck` | Generates route types, then `tsc --noEmit` |
 | `npm test` | Vitest, single run |
 
-### Environment variables
+## How it works
 
-All names are listed in [`.env.example`](./.env.example). Real values live only in `.env.local` (gitignored) and in Vercel's project settings. Nothing secret is ever exposed to the browser.
+1. `src/lib/pricing.ts` holds 17 models from six providers, with input, output, cache and batch prices, a source URL and a checked date for each one.
+2. `src/lib/engine.ts` prices a workload in four stages: base model, caching, batch, then the Meterline discount. The per-lever savings are differences between consecutive stages, so they add up to the total.
+3. The results page reports a per-line breakdown and one of three honest verdicts: already efficient, normal, or worth a conversation.
+
+No model is used for the cost math, the tier decisions or the recommendations. The only model call in the product is the optional plain-English intake, and if it fails the manual form still works.
 
 ## Deploy
 
-Push to `main` and Vercel builds automatically. Set the same environment variables in the Vercel dashboard under Project, Settings, Environment Variables.
+Push to `main` and Vercel builds automatically. Set the environment variables from `.env.example` in the Vercel dashboard under Project, Settings, Environment Variables. Nothing secret is exposed to the browser: the intake key is server-only and the Supabase service key is never used client-side.
 
 ## Decisions
 
-To be written on Day 6: five trade-offs and why they were made.
+1. Deterministic engine, no LLM for math. A model that changes its answer between runs is the wrong tool for a bill. The engine is pure TypeScript and returns the same cents for the same input, which also makes it testable in milliseconds.
+
+2. Prices live in a typed file, not a database. There are 17 models, they change weekly at most, and every row carries its source and checked date. A database would add a network hop and a migration for something a code review can verify.
+
+3. Next.js App Router on Vercel, with the engine as a plain library. The same functions run in tests, on the server and in the browser. There is one implementation of the math, so the chart and the headline cannot disagree.
+
+4. Quality tiers are global, lineup position is separate. A provider's flagship is not automatically a frontier model. Mistral Large 4 is a flagship at $0.70/$2.10, which is mid-tier money, so it is Tier 2. The engine's quality gate reads the tier, not the label.
+
+5. Manual form first, AI intake second. The form is the product; the plain-English box is a shortcut on top. Every intake failure, timeout or cap falls back to the form, so the tool never depends on a model being available.

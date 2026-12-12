@@ -1,7 +1,7 @@
 # Prompts
 
-Not written yet. Day 4.
+## The intake prompt
 
-Goes here: the full intake prompt, the output schema, why it is written that way, and what I tried that did not work.
+## Output schema
 
-The schema has to be validated with Zod in code, and the intake has to fall back to the manual form on any failure.
+## What did not work
