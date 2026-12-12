@@ -1,11 +1,59 @@
 # Landing Copy
 
-Not written yet. Day 6.
+## Hero
 
-- Hero headline, 10 words or fewer:
-- Subheadline, 25 words or fewer:
-- Primary CTA:
-- Social proof block, mocked is fine as long as it is labelled as mocked:
-- FAQ, 5 real questions, including "Is my data stored?" and "How accurate is this?":
+Headline: Make every token count.
 
-The headline and subheadline get used on the actual landing page, so the copy has to sound like something I would say out loud.
+Subheadline: Find out what your LLM workload should cost, and which models and pricing levers get it there.
+
+Primary CTA: Run my workload
+
+Secondary CTA: See how the math works
+
+## Social proof
+
+Mocked, and labelled as mocked on the page: "Built for teams spending $500 to $50,000 a month on LLM APIs."
+
+No logos, no invented company names, no fake quotes.
+
+## How it works, three steps
+
+1. Describe the work. Requests per month, tokens per request, the model you use today, and how good the answer has to be.
+2. Read the bill. A line by line cost for today's setup, with each assumption written next to the number.
+3. Pick a lever. A cheaper model that still clears your quality bar, prompt caching, batch pricing, or routing the easy requests.
+
+## FAQ
+
+**Is my data stored?**
+Only if you ask for the report by email. The saved report keeps the workload numbers and the savings figure. It never keeps your email, your name or your company, and the public link uses a random id that cannot be guessed. Without a save request, nothing leaves the page.
+
+**How accurate is this?**
+The math is exact and deterministic. The inputs are estimates: tokens per request, the share of requests that can wait for a batch, and the share of input that repeats. The report shows those assumptions and lets you change them, so the number is only as good as what you type. Every price is copied from the provider's official page and the checked date is printed on the results.
+
+**Do I need to connect my OpenAI or Anthropic account?**
+No. There is no login and no API key. You type the workload and the tool prices it against public list rates. That means it shows list price savings, not your negotiated rate.
+
+**Which providers and models are supported?**
+OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek and Groq, with a flagship, mid and small model where the provider offers all three. Prices are checked weekly and the date is shown on every report.
+
+**What if we self-host our models?**
+Then most of your cost is not in this tool. TokenWise prices API list rates, and a GPU bill from vLLM or a similar runtime is a different number. If your external API spend is small, the report will say you are already efficient instead of pushing you to switch providers. Use it for the traffic you still send to an API.
+
+**Why is this free?**
+TokenWise is built by Meterline. If your savings are large enough to be worth a conversation, the report offers one. If they are small, it says so and offers a price-drop alert instead. There is no paywall and no signup wall.
+
+## Results page states
+
+Large saving: "You could cut $X a month. That is worth a 15 minute call."
+
+Normal: "You could save $X a month, about Y% of the bill."
+
+Already efficient: "Your setup is already close to the floor. We will email you if a price drops on the models you use."
+
+## Form intro
+
+Tell us what you run. Rough numbers are fine, and every field can be changed later.
+
+## Footer
+
+Prices checked 2026-12-12. Built by Meterline. No login, no API keys, no data sold.

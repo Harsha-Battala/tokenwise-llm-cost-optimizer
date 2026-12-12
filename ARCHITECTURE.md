@@ -1,11 +1,71 @@
 # Architecture
 
-Not written yet. I fill this in on Day 4 once the intake API exists, and finish it on Day 6.
+TokenWise has two halves. The cost engine is deterministic TypeScript that runs with no network and no model. The intake layer is a single server route that turns a plain-English description into structured workload lines, and it is optional: if it fails, the manual form still works.
 
-What has to be in here, from the brief:
+## Diagram
 
-- a Mermaid or ASCII diagram of the system
-- the data flow from plain-English input through to the final report
-- why I picked this stack
-- how LLM cost and latency stay bounded
-- what I would change to handle 10,000 reports a day
+```
+Browser
+  |
+  |  manual form  or  plain-English box
+  v
+Next.js App Router (server)
+  |
+  |-- /api/intake --> Gemini, JSON schema, Zod validation --> workload lines
+  |                   (optional, capped, falls back to the form)
+  |
+  v
+src/lib/engine.ts (pure functions, no network, no AI)
+  |     reads src/lib/pricing.ts (17 models, checked 2026-12-12)
+  |
+  v
+report object
+  |
+  |-- results page (rendered on the server)
+  |-- optional save --> Supabase report row + public URL
+  |-- optional email --> Resend, report link only
+  v
+share page with Open Graph image
+```
+
+The important boundary is the one between the intake route and the engine. The model turns words into numbers. It never decides a price, a model tier, or a saving. Those come from the price table and the engine, which produce the same answer for the same input every time.
+
+## Data flow
+
+1. A workload line arrives with a task type, requests per month, input and output tokens per request, the model used today, the repeated-prefix share, the batchable share and a quality requirement.
+2. `engine.ts` prices today's setup, then applies four stages in order: base model (downgrade or routing), caching on the chosen model, batch on the waitable share, and the Meterline discount last.
+3. Each stage is priced from the stage before it, so the per-lever savings are differences between consecutive stages and add up to the total.
+4. The report carries per-line costs, the top model options, the lever breakdown and a verdict: already efficient, normal, or a Meterline conversation.
+5. If the visitor asks for it, the report is saved without email or company to a random id, and the link is emailed. The public page reads only the saved report row.
+
+## Stack
+
+Next.js App Router on Vercel. The engine is a library, so the same code runs in a test, on the server and in the browser without a second implementation. TypeScript keeps the price table and the engine types honest. Tailwind handles styling with no component library to bloat the bundle. Zod validates both the intake output and the lead form. Vitest runs the engine tests in under a second. Supabase provides Postgres and row-level access for saved reports and leads. Resend sends the report link. Gemini is the only model called, through a server-only key.
+
+## Cost and latency bounds
+
+The intake route is the only paid call in the product, and it is bounded on every side:
+
+- Input is capped at about 1,500 characters, which is one paragraph of workload description.
+- Output is capped at a small token budget, and the reply must match a JSON schema before Zod accepts it.
+- The model is a cheap Gemini tier, not a frontier model, because the job is extraction, not reasoning.
+- Per-IP rate limit of five requests per hour, so one visitor cannot loop the endpoint.
+- A daily spend counter blocks the route at about $2, well under the $5 limit. The counter is stored server-side, not in the browser.
+- A timeout turns into a clear message and the manual form, so latency never blocks the report.
+
+The engine itself has no network calls and takes microseconds, so the results page does not wait on anything.
+
+## At 10,000 reports a day
+
+The engine stays the same, because it is pure and stateless. What changes is around it:
+
+- Move the spending counter and rate limit to Upstash Redis so they survive cold starts and work across regions.
+- Put report saves and email sends on a queue, so a slow email provider never slows the response.
+- Index `reports.id` and `leads.report_id`, and expire saved reports after a set period to keep the table small.
+- Cache the price table in memory at build time, since it changes weekly at most.
+- Render the Open Graph image once per report and cache it at the edge instead of regenerating on every share.
+- Keep the intake route in its own function with its own concurrency limit, so a spike in AI traffic cannot starve the deterministic path.
+
+## Current state
+
+The price table and the deterministic engine are built and tested. The manual form, the intake route, storage, email and the share page are the next three days of work, in that order.
