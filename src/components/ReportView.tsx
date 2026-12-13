@@ -212,7 +212,10 @@ export default function ReportView() {
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
             The model lever is a downgrade or a routing split, never both. Each
             stage is priced after the one before it, so the bars add up to the
-            total. No dollar is counted twice.
+            total. No dollar is counted twice. The saving is an estimate until
+            you test it: run the recommended option on a sample of real traffic
+            and compare the output against what you use today before switching
+            everything over.
           </p>
         )}
         <div className="mt-4">

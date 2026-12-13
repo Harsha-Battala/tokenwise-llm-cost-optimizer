@@ -28,7 +28,7 @@ No logos, no invented company names, no fake quotes.
 Only if you ask for the report by email. The saved report keeps the workload numbers and the savings figure. It never keeps your email, your name or your company, and the public link uses a random id that cannot be guessed. Without a save request, nothing leaves the page.
 
 **How accurate is this?**
-The math is exact and deterministic. The inputs are estimates: tokens per request, the share of requests that can wait for a batch, and the share of input that repeats. The report shows those assumptions and lets you change them, so the number is only as good as what you type. Every price is copied from the provider's official page and the checked date is printed on the results.
+The math is exact and deterministic. The inputs are estimates: tokens per request, the share of requests that can wait for a batch, and the share of input that repeats. The report shows those assumptions and lets you change them, so the number is only as good as what you type. Every price is copied from the provider's official page and the checked date is printed on the results. The report also tells you to run the recommended model on a sample of real traffic and compare quality before switching, because a cost estimate cannot promise the output stays as good.
 
 **Do I need to connect my OpenAI or Anthropic account?**
 No. There is no login and no API key. You type the workload and the tool prices it against public list rates. That means it shows list price savings, not your negotiated rate.
