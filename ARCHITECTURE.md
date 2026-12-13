@@ -34,7 +34,7 @@ The important boundary is the one between the intake route and the engine. The m
 
 1. A workload line arrives with a task type, requests per month, input and output tokens per request, the model used today, the repeated-prefix share, the batchable share and a quality requirement.
 2. `engine.ts` prices today's setup, then applies four stages in order: base model (downgrade or routing), caching on the chosen model, batch on the waitable share, and the Meterline discount last. The plan itself is chosen by pricing every allowed model, and each routing split, at every allowed combination of caching and batch, then keeping the cheapest. Staying on today's model is one of those candidates, so the plan can never cost more than the current bill.
-3. Each stage is priced from the stage before it, so the per-lever savings are differences between consecutive stages and add up to the total.
+3. Each stage is priced from the stage before it, so the per-lever savings are differences between consecutive stages and add up to the total. A model can cost more per token and still win once its cache price is counted. The plan is allowed to take that option, because the lower bill is the honest answer, and the report shows a negative model bar with a note instead of clamping it to zero. If the model a user starts on is below the quality bar they set, the line says so and shows the compliant options rather than claiming the setup already meets the bar.
 4. The report carries per-line costs, the top model options, the lever breakdown and a verdict: already efficient, normal, or a Meterline conversation.
 5. If the visitor asks for it, the report is saved without email or company to a random id, and the link is emailed. The public page reads only the saved report row.
 
