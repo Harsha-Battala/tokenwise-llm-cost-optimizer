@@ -1,6 +1,6 @@
 # Customer Conversations
 
-Three real conversations, 10 to 15 minutes each, with people who pay for LLM APIs. 150 to 300 words each.
+Three real conversations with people who pay for LLM APIs, written up from my own notes the same day. 150 to 300 words each.
 
 These are notes from my own conversations, written up the same day. Nothing here is invented.
 
@@ -35,20 +35,26 @@ The FAQ and sources now say the tool cannot see self-hosted GPU cost, so a team 
 
 ## Conversation 2
 
-- Name or initials:
-- Role:
-- Company stage:
-- Approximate monthly LLM spend:
+- Name: Deepanshu D., first name and initial; he did not say either way.
+- Role: AI Engineer, Octane Software Solutions.
+- Company stage: Not stated in the thread.
+- Monthly LLM spend: Not shared. He does not manage consolidated billing across the projects he works on, so he would not give a figure he could not stand behind.
+- How we spoke: LinkedIn text, 2026-12-11 to 2026-12-13.
 
 Direct quotes:
 
-1.
-2.
-3.
+1. "I don't currently have access to consolidated monthly API usage figures, so I wouldn't want to give you an inaccurate request estimate."
+2. "I've also built a CostRouter project that explores model routing, semantic caching, and fallback mechanisms to reduce unnecessary LLM expenditure."
+3. "I'm also familiar with provider-level prompt caching, although I haven't independently managed batch pricing across all providers."
+4. "Ultimately, I wouldn't trust a claimed 60% reduction based on estimated token savings alone. I'd want measurable savings demonstrated on real workloads without degrading output quality."
 
-The most surprising thing they said:
+The most surprising thing he said:
+
+The surprise was not a number. He is exactly the target user, and he had already built routing, semantic caching and fallbacks himself, yet he could not see what he spends across projects. The missing piece is a trusted baseline, not ideas. He judged a 60% claim by whether it survives a controlled comparison on the same workloads, not by how neatly the saving was calculated.
 
 What it changed in the product:
+
+The results page now says the saving is an estimate until it is tested, and tells the reader to run the recommended model on a sample of real traffic and compare output quality before switching. The FAQ says the same. I did not add a monthly spend field on top of the per-line token inputs, because this conversation showed how often that number simply does not exist; the tool computes spend from the workload instead.
 
 ---
 
