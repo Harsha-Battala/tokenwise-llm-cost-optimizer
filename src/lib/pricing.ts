@@ -129,7 +129,7 @@ export const PRICING: readonly ProviderPricing[] = [
     pricingUrl: openaiUrl,
     checkedOn: PRICING_CHECKED_ON,
     notes:
-      "Standard tier, short context. The cache write price is the 30 minute retention rate. Batch is 50% off and applies to the Batch API only. The page does not say whether that batch price also applies to cached input, so the engine prices caching and batch as alternatives for the same tokens rather than multiplying the two discounts.",
+      "Standard tier, short context. The cache write price is the 30 minute retention rate. Batch is 50% off and applies to the Batch API only. The docs say that discount stacks with caching, so the engine is the one provider where the two are multiplied.",
     models: [
       {
         id: "gpt-6.3-astra",
