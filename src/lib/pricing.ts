@@ -38,6 +38,19 @@ export const TASK_LABELS: Record<TaskType, string> = {
 /** Tier 1 is frontier, tier 2 is strong mid, tier 3 is small and cheap. */
 export type Tier = 1 | 2 | 3;
 
+export const TIER_LABELS: Record<Tier, string> = {
+  1: "Frontier tier",
+  2: "Mid tier",
+  3: "Small tier",
+};
+
+/** What each tier is for, in the words the results page uses. */
+export const TIER_TRADEOFFS: Record<Tier, string> = {
+  1: "The safest answer quality, at the highest price.",
+  2: "Handles most production work for a fraction of the price.",
+  3: "Fastest and cheapest, but plan to check its output.",
+};
+
 /** Where a model sits inside its own provider's lineup. */
 export type Lineup = "flagship" | "mid" | "small";
 

@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  ENGINE_DEFAULTS,
   analyseLine,
   analyseWorkload,
   classifySavings,
   estimateLineCost,
+  rankModelOptions,
   sumLeverSavings,
   type WorkloadLine,
 } from "@/lib/engine";
-import { ALL_MODELS, PRICING, findModel, tierFor } from "@/lib/pricing";
+import { ALL_MODELS, PRICING, findModel, getModel, tierFor } from "@/lib/pricing";
 
 const baseLine: WorkloadLine = {
   id: "line-1",
@@ -314,5 +316,52 @@ describe("price data", () => {
   it("finds models by id and rejects unknown ids", () => {
     expect(findModel("gpt-6.3-astra")?.displayName).toBe("GPT-6.3 Astra");
     expect(findModel("does-not-exist")).toBeUndefined();
+  });
+});
+
+describe("top model options", () => {
+  it("returns three options in ascending monthly cost", () => {
+    const options = rankModelOptions(
+      line({ quality: "cheapest", repeatedPrefixShare: 0.3, batchableShare: 0.4 }),
+    );
+
+    expect(options).toHaveLength(3);
+    const costs = options.map((option) => option.monthlyCost);
+    expect(costs).toEqual([...costs].sort((a, b) => a - b));
+  });
+
+  it("only offers models that clear a frontier requirement", () => {
+    const frontier = line({ quality: "frontier" });
+    const options = rankModelOptions(frontier);
+
+    expect(options.length).toBeGreaterThan(0);
+    for (const option of options) {
+      const model = getModel(option.modelId);
+      expect(option.tier).toBe(tierFor(model, frontier.task));
+      expect(option.tier).toBe(1);
+    }
+  });
+
+  it("quotes every option with caching, batch and the Meterline rate", () => {
+    const configured = line({
+      quality: "cheapest",
+      repeatedPrefixShare: 0.5,
+      batchableShare: 0.5,
+    });
+
+    for (const option of rankModelOptions(configured)) {
+      const beforeDiscount = estimateLineCost(option.modelId, configured, {
+        cache: true,
+        batch: true,
+      });
+      const expected = beforeDiscount * (1 - ENGINE_DEFAULTS.meterlineDiscount);
+      expect(option.monthlyCost).toBeCloseTo(expected, 10);
+    }
+  });
+
+  it("gives the same order on a second run", () => {
+    const configured = line({ quality: "cheapest" });
+
+    expect(rankModelOptions(configured)).toEqual(rankModelOptions(configured));
   });
 });

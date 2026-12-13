@@ -276,6 +276,12 @@ function buildNotes(
   modelCost: number,
 ): string[] {
   const notes: string[] = [];
+  const qualityPhrase =
+    line.quality === "frontier"
+      ? "the frontier quality bar"
+      : line.quality === "strong"
+        ? "the strong quality bar"
+        : "a workable standard";
 
   if (plan.routed && plan.easyModelId) {
     const easy = getModel(plan.easyModelId);
@@ -284,7 +290,9 @@ function buildNotes(
       `${easyPercent}% of requests move to ${easy.displayName} and the rest stay on ${getModel(line.currentModelId).displayName}.`,
     );
   } else if (chosen.id !== line.currentModelId) {
-    notes.push(`Moved to ${chosen.displayName}, the cheapest model that still meets the ${line.quality} requirement.`);
+    notes.push(
+      `Moved to ${chosen.displayName}, the cheapest model that still clears ${qualityPhrase}.`,
+    );
   } else if (modelCost >= currentCost) {
     notes.push("Already on the cheapest suitable model, so the model lever saves nothing.");
   }
@@ -419,6 +427,47 @@ export function analyseWorkload(
 
 export function sumLeverSavings(savings: LeverSavings): number {
   return savings.model + savings.caching + savings.batch + savings.meterline;
+}
+
+export interface RankedOption {
+  modelId: string;
+  monthlyCost: number;
+  tier: Tier;
+}
+
+/**
+ * The cheapest models that clear this line's quality bar, priced with caching
+ * and batch switched on and the Meterline rate applied, so every option in the
+ * list is quoted on the same terms as the plan itself. Ties fall back to the
+ * model id, which keeps the order stable between two runs of the same workload.
+ */
+export function rankModelOptions(
+  line: WorkloadLine,
+  limit = 3,
+): RankedOption[] {
+  const resolved = normalizeOptions();
+
+  return ALL_MODELS.filter((model) => isModelSuitable(model, line))
+    .map((model) => ({
+      modelId: model.id,
+      tier: tierFor(model, line.task),
+      monthlyCost:
+        planCost(
+          {
+            primaryModelId: model.id,
+            easyModelId: null,
+            easyShare: 0,
+            routed: false,
+          },
+          line,
+          resolved,
+          true,
+          true,
+        ) *
+        (1 - resolved.meterlineDiscount),
+    }))
+    .sort((a, b) => a.monthlyCost - b.monthlyCost || a.modelId.localeCompare(b.modelId))
+    .slice(0, limit);
 }
 
 export type SavingsVerdict = "efficient" | "normal" | "high";
