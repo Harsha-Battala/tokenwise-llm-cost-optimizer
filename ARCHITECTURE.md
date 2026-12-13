@@ -21,7 +21,7 @@ src/lib/engine.ts (pure functions, no network, no AI)
   v
 report object
   |
-  |-- results page (rendered on the server)
+  |-- results page (engine runs in the browser, so a reload recomputes from the saved draft)
   |-- optional save --> Supabase report row + public URL
   |-- optional email --> Resend, report link only
   v
@@ -55,6 +55,10 @@ The intake route is the only paid call in the product, and it is bounded on ever
 
 The engine itself has no network calls and takes microseconds, so the results page does not wait on anything.
 
+## Why the report renders in the browser
+
+The draft lives in localStorage, and nothing is sent anywhere until the visitor asks for a report. Reading the draft during a server render would produce HTML the browser cannot match, and a random line id generated during the prerender is an unstable value. So the form and the report both suspend on the server with React's `browser()` inside a Suspense boundary, then render in the browser. The engine is pure, so the same functions run in the test suite and in the page, and `/results` recomputes from the stored draft on every visit instead of keeping a derived copy that can go stale after an edit.
+
 ## At 10,000 reports a day
 
 The engine stays the same, because it is pure and stateless. What changes is around it:
@@ -68,4 +72,4 @@ The engine stays the same, because it is pure and stateless. What changes is aro
 
 ## Current state
 
-The price table and the deterministic engine are built and tested. The manual form, the intake route, storage, email and the share page are the next three days of work, in that order.
+The price table, the engine, the multi-line form and the results page are built and tested. Still to come: the plain-English intake route, Supabase storage, email and the share page.

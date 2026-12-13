@@ -24,6 +24,18 @@
 
 **Tomorrow:** The multi-line workload form with validation and localStorage, the results page with the three honest states, and the lever contribution chart.
 
+## Day 3 - 2026-12-13
+
+**Hours worked:** 4.5
+
+**Shipped today:** The multi-line workload form and the results page. The form has eight fields per line, a provider picker that narrows the model list, add and remove up to eight lines, validation with the message next to the field and the cursor moved to the first thing that needs fixing, and a draft saved to localStorage on every keystroke. The results page shows today's spend, the optimised spend and the annual saving, then one of three verdicts, four lever bars whose values add up to the total, a per-line card with the current model, the recommended change and a one-sentence reason, the three cheapest options that clear that line's quality bar with tier and trade-off, and a block listing every assumption. Verified in the browser at desktop width and at 375px, including the empty report and both low-savings states. 48 tests now, 24 of them on the engine.
+
+**Learned:** The build failed on the first version of the form because Next 16 prerenders client components and treats `crypto.randomUUID()` during that render as an unstable value. Generating the first line id on the server as a plain counter fixed the build, but the deeper issue was that the draft lives in localStorage and cannot be read during a prerender at all. The Next docs point at `use(browser())` inside a Suspense boundary, and that plus a lazy `useState` initializer is the one pattern that also satisfies the `react-hooks/set-state-in-effect` lint rule that rejects the usual load-in-a-useEffect approach. Two copy bugs came out of looking at real numbers instead of trusting the code. The top-three options were originally quoted before the Meterline discount, so the option marked "in your plan" showed $44 next to a plan row of $35; every option is now quoted after all four levers. And the honest-verdict switch put a $300/month workload that saved 98% into "already efficient" because the saving was under $50. Under-$50 and under-5% are different stories, so the page now separates "a real saving, too small to act on" from "already close to the floor".
+
+**Stuck on:** Two customer conversations still to book before Tuesday. The price-drop form stores the address in the browser only for now; the lead table and the Resend wiring are tomorrow's work.
+
+**Tomorrow:** Supabase project, saved reports, the email step and the share page. Then the Gemini intake route with its cap and its fallback to the form.
+
 ## Assumptions
 
 - Meterline's committed-use discount is a flat 20% off list price, applied last.
