@@ -115,10 +115,24 @@ export interface WorkloadDraft {
   lines: WorkloadLineDraft[];
 }
 
+let serverLineCounter = 0;
+
+/**
+ * Line ids only have to be unique inside one draft, but the first draft is also
+ * built during the server prerender. A random id there would count as an
+ * unstable value, so the server gets a plain counter and the browser gets a
+ * real uuid.
+ */
 export function makeLineId(): string {
+  if (typeof window === "undefined") {
+    serverLineCounter += 1;
+    return `line-server-${serverLineCounter}`;
+  }
+
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
     return crypto.randomUUID();
   }
+
   return `line-${Math.random().toString(36).slice(2, 10)}`;
 }
 
