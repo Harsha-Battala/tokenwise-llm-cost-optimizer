@@ -274,6 +274,12 @@ export default function ReportView() {
             provider&apos;s published batch rate.
           </li>
           <li>
+            Where a provider does not document that batch pricing stacks with
+            caching, the two are priced as alternatives for the same tokens and
+            the plan takes whichever is cheaper. Only Anthropic documents
+            stacking, so only Anthropic lines count both.
+          </li>
+          <li>
             The Meterline rate is a flat{" "}
             {Math.round(report.options.meterlineDiscount * 100)}% off what is
             left after the first three levers.

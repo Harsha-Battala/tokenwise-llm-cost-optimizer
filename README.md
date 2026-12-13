@@ -32,7 +32,7 @@ The app runs at http://localhost:3000. The manual form needs no environment vari
 ## How it works
 
 1. `src/lib/pricing.ts` holds 17 models from six providers, with input, output, cache and batch prices, a source URL and a checked date for each one.
-2. `src/lib/engine.ts` prices a workload in four stages: base model, caching, batch, then the Meterline discount. The per-lever savings are differences between consecutive stages, so they add up to the total.
+2. `src/lib/engine.ts` prices every allowed plan, including staying on today's model, at each allowed mix of caching and batch, and keeps the cheapest. It then reports the saving in four stages: base model, caching, batch, then the Meterline discount. The per-lever savings are differences between consecutive stages, so they add up to the total.
 3. The results page reports a per-line breakdown and one of three honest verdicts: already efficient, normal, or worth a conversation.
 
 No model is used for the cost math, the tier decisions or the recommendations. The only model call in the product is the optional plain-English intake, and if it fails the manual form still works.

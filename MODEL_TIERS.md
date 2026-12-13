@@ -14,7 +14,7 @@ Every model was checked on 2026-12-12 on the source listed under each provider. 
 
 ### OpenAI
 
-Source: https://platform.openai.com/docs/pricing
+Source: https://developers.openai.com/api/docs/pricing
 
 | Model | Lineup | Chat | Classification | Summarisation | Code | RAG | Agentic |
 |---|---|---|---|---|---|---|---|
@@ -97,4 +97,4 @@ Every model has the same tier for all six task types. A model can be Tier 3 for 
 
 Routing sends the easy share of a line to the cheapest model that could plausibly handle it. For agentic work that means Tier 2, because a small model making tool calls in a loop is how you get a $400 bill and a broken workflow. For every other task the easy model can be Tier 3.
 
-The downgrade search and the routing search are priced separately, and the engine keeps whichever leaves the smaller bill. Nothing in this decision uses an LLM. It is a sort over the price table and a tier check.
+Every allowed plan, whether that is a downgrade or a routing split, is priced with its best allowed mix of caching and batch, and the cheapest plan wins. Staying on today's model is one of the candidates, which is why the bill never goes up. The top-three list uses the same pricer, so the recommendation is always the first row of its own list. Nothing in this decision uses an LLM. It is a sort over the price table and a tier check.
