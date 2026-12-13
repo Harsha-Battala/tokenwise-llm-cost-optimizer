@@ -26,7 +26,7 @@
 
 ## Day 3 — 2026-12-13
 
-**Hours worked:** 4
+**Hours worked:** 5
 
 **Shipped today:** The multi-line workload form and the results page. The form has eight fields per line, a provider picker that narrows the model list, add and remove up to eight lines, validation with the message next to the field and the cursor moved to the first thing that needs fixing, and a draft saved to localStorage on every keystroke. The results page shows today's spend, the optimised spend and the annual saving, then one of three verdicts, five lever bars whose values add up to the total (downgrade, routing, caching, batch and the Meterline rate), a per-line card with the current model, the recommended change and a one-sentence reason, the three cheapest options that clear that line's quality bar with tier and trade-off, and a block listing every assumption. Verified in the browser at desktop width and at 375px, including the empty report and both low-savings states.
 
