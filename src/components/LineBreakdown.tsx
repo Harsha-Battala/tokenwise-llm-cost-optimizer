@@ -41,8 +41,8 @@ export default function LineBreakdown({
             {result.label}
           </h3>
           <p className="mt-1 text-xs text-slate-500">
-            {TASK_LABELS[line.task]} · {count(line.requestsPerMonth)} requests a
-            month
+            {TASK_LABELS[line.task]} · {count(line.requestsPerMonth)}{" "}
+            {line.requestsPerMonth === 1 ? "request" : "requests"} a month
           </p>
         </div>
         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 tabular-nums">
@@ -113,12 +113,22 @@ export default function LineBreakdown({
           </span>
         </div>
 
+        {result.easyModelId !== null && (
+          <p className="mt-2 text-xs leading-relaxed text-slate-600">
+            This line is split across two models, so each option below is priced
+            as if one model handled every request. None of them is the plan you
+            see above, and that is the point of routing.
+          </p>
+        )}
+
         <ol className="mt-3 flex flex-col divide-y divide-slate-100">
           {options.map((option, index) => {
             const model = getModel(option.modelId);
+            const routed = result.easyModelId !== null;
+            // A routed plan is a mix of two models, so no single model row is
+            // "in your plan" at the plan price.
             const inPlan =
-              option.modelId === result.chosenModelId ||
-              option.modelId === result.easyModelId;
+              !routed && option.modelId === result.chosenModelId;
 
             return (
               <li
@@ -145,7 +155,7 @@ export default function LineBreakdown({
                     {!model.caching &&
                       " No published caching price, so the cache lever is out for this one."}
                   </p>
-                  {!inPlan && option.monthlyCost > result.finalCost + 0.005 && (
+                  {!routed && option.monthlyCost > result.finalCost + 0.005 && (
                     <p className="mt-1 text-xs text-slate-500 tabular-nums">
                       {money(option.monthlyCost - result.finalCost)}/mo more than
                       the plan.
