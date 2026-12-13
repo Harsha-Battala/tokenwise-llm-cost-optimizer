@@ -35,7 +35,7 @@ The FAQ and sources now say the tool cannot see self-hosted GPU cost, so a team 
 
 ## Conversation 2
 
-- Name: Deepanshu D., first name and initial; he did not say either way.
+- Name: Deepanshu Dubey, named with permission.
 - Role: AI Engineer, Octane Software Solutions.
 - Company stage: Not stated in the thread.
 - Monthly LLM spend: Not shared. He does not manage consolidated billing across the projects he works on, so he would not give a figure he could not stand behind.
