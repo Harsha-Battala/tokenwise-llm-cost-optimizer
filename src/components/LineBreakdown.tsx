@@ -109,7 +109,8 @@ export default function LineBreakdown({
             Top {options.length} model options
           </h4>
           <span className="text-xs text-slate-500">
-            priced with caching, batch and the Meterline rate
+            priced at the cheapest allowed mix of cache, batch and the
+            Meterline rate
           </span>
         </div>
 

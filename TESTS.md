@@ -6,7 +6,7 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 
 ## Current suite
 
-50 tests across five files: 26 engine, 11 schema, 7 storage, 4 formatting, 2 smoke.
+54 tests across five files: 30 engine, 11 schema, 7 storage, 4 formatting, 2 smoke.
 
 | File | Test | What it proves |
 | --- | --- | --- |
@@ -34,10 +34,14 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 | `engine.test.ts` | lookup by id | Unknown model ids return undefined instead of throwing inside the data layer |
 | `engine.test.ts` | top three options, cheapest first | The list is three models long and the monthly costs are in ascending order |
 | `engine.test.ts` | frontier lines only see tier 1 | A frontier requirement never offers a cheaper tier just because it costs less |
-| `engine.test.ts` | options are quoted on the plan's terms | Every option price equals its cached and batched cost minus the Meterline rate |
+| `engine.test.ts` | options are quoted on the plan's terms | Every option price equals its best allowed caching and batch combination minus the Meterline rate |
 | `engine.test.ts` | the order is stable | Two runs over the same line return the same list, so a report does not shuffle |
 | `engine.test.ts` | the model saving splits by plan | A routed line's saving lands in routing, a downgraded line's in downgrade, and the two add up to the model total |
 | `engine.test.ts` | no routing when nothing is routed | A workload with no split reports routing as zero, not as a rounding crumb |
+| `engine.test.ts` | the plan is never dearer than its own list | Across six tasks, three quality bars and three prefix shares, the recommended model is the first row of its own top three |
+| `engine.test.ts` | a tie keeps the current model | Luna and Haiku 5.5 cost the same on this mix, and neither user is moved to the other for no saving |
+| `engine.test.ts` | no stacking where the provider is silent | A non-Anthropic line never books a caching saving and a batch saving on the same tokens |
+| `engine.test.ts` | stacking where it is documented | An Anthropic line with a full repeated prefix and full batchable share books both levers |
 | `schema.test.ts` | coercion and a valid line | String inputs from the form become numbers, and the default model survives |
 | `schema.test.ts` | a line needs a name | Whitespace does not count as a label |
 | `schema.test.ts` | zero requests rejected | An empty workload cannot be priced as zero |
@@ -67,7 +71,7 @@ This is the test that matters most, so it is worth spelling out.
 
 The engine prices the same workload four times, once per stage: today's setup, after the model change, after caching, and after batch. Each lever's saving is the difference between two consecutive stages. The Meterline discount is the last difference. Because the stages are a chain, the four differences always add up to the gap between the first stage and the last, and the test asserts exactly that with a tolerance of 1e-10. A dollar cannot appear in two levers, because no stage is ever priced twice.
 
-The test also asserts that total savings never exceed the current bill and that every lever is non-negative, which catches a lever that accidentally increases cost.
+The test also asserts that total savings never exceed the current bill and that every lever is zero or positive on that mixed workload. A negative bar is still possible in one honest case: a model that costs more per token at list price but wins after its cache price is counted. When that happens the report says so in a note and the bar goes below zero, because hiding it would break the sum. The double-count test runs on a workload where that case does not occur.
 
 ## What is not covered yet
 
