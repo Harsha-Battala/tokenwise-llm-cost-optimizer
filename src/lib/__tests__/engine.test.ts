@@ -445,6 +445,38 @@ describe("plan selection", () => {
     expect(result.savings.caching).toBeGreaterThan(0);
     expect(result.savings.batch).toBeGreaterThan(0);
   });
+
+  it("warns when the current model is below the stated quality bar", () => {
+    const result = analyseLine(
+      line({ currentModelId: "ministral-3-8b", quality: "frontier" }),
+    );
+
+    // The fallback keeps the cheaper model rather than recommending a bill
+    // that jumps 60x, but it must say the requirement is not met.
+    expect(result.chosenModelId).toBe("ministral-3-8b");
+    expect(result.savings.model).toBe(0);
+    expect(result.notes.join(" ")).toContain(
+      "does not clear the frontier quality bar you set",
+    );
+  });
+
+  it("shows a negative model bar when cache prices make a dearer model win", () => {
+    const result = analyseLine(
+      line({
+        currentModelId: "ministral-3-8b",
+        quality: "cheapest",
+        requestsPerMonth: 40_000,
+        inputTokensPerRequest: 2_500,
+        outputTokensPerRequest: 400,
+        repeatedPrefixShare: 0.3,
+      }),
+    );
+
+    expect(result.chosenModelId).toBe("claude-haiku-5.5");
+    expect(result.savings.model).toBeLessThan(0);
+    expect(result.notes.join(" ")).toContain("costs more per token at list price");
+    expect(sumLeverSavings(result.savings)).toBeCloseTo(result.totalSavings, 10);
+  });
 });
 
 describe("top model options", () => {

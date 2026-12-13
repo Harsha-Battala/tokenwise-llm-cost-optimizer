@@ -353,6 +353,15 @@ function buildNotes(
         ? "the strong quality bar"
         : "a workable standard";
 
+  const currentModel = getModel(line.currentModelId);
+  const currentClearsBar = isModelSuitable(currentModel, line);
+
+  if (!currentClearsBar) {
+    notes.push(
+      `${currentModel.displayName} does not clear ${qualityPhrase} you set, so keeping it does not meet your requirement. The options below are models that do.`,
+    );
+  }
+
   if (plan.routed && plan.easyModelId) {
     const easy = getModel(plan.easyModelId);
     const easyPercent = Math.round(clampShare(plan.easyShare) * 100);
@@ -363,7 +372,7 @@ function buildNotes(
     notes.push(
       `Moved to ${chosen.displayName}, the cheapest way to run this line that still clears ${qualityPhrase}.`,
     );
-  } else if (baseCost >= currentCost - EPSILON) {
+  } else if (baseCost >= currentCost - EPSILON && currentClearsBar) {
     notes.push(
       "No cheaper model that clears the bar beats your current one, so the model lever saves nothing.",
     );

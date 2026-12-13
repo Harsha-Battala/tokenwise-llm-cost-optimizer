@@ -6,7 +6,7 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 
 ## Current suite
 
-54 tests across five files: 30 engine, 11 schema, 7 storage, 4 formatting, 2 smoke.
+56 tests across five files: 32 engine, 11 schema, 7 storage, 4 formatting, 2 smoke.
 
 | File | Test | What it proves |
 | --- | --- | --- |
@@ -42,6 +42,8 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 | `engine.test.ts` | a tie keeps the current model | Luna and Haiku 5.5 cost the same on this mix, and neither user is moved to the other for no saving |
 | `engine.test.ts` | no stacking where the provider is silent | A non-Anthropic line never books a caching saving and a batch saving on the same tokens |
 | `engine.test.ts` | stacking where it is documented | An Anthropic line with a full repeated prefix and full batchable share books both levers |
+| `engine.test.ts` | a current model below the bar is flagged | A frontier line on Ministral is kept to avoid a much larger bill, with a note that it does not meet the requirement |
+| `engine.test.ts` | a dearer model can win after caching | The model bar goes negative and the notes explain why, while the lever sum stays exact |
 | `schema.test.ts` | coercion and a valid line | String inputs from the form become numbers, and the default model survives |
 | `schema.test.ts` | a line needs a name | Whitespace does not count as a label |
 | `schema.test.ts` | zero requests rejected | An empty workload cannot be priced as zero |
@@ -71,7 +73,7 @@ This is the test that matters most, so it is worth spelling out.
 
 The engine prices the same workload four times, once per stage: today's setup, after the model change, after caching, and after batch. Each lever's saving is the difference between two consecutive stages. The Meterline discount is the last difference. Because the stages are a chain, the four differences always add up to the gap between the first stage and the last, and the test asserts exactly that with a tolerance of 1e-10. A dollar cannot appear in two levers, because no stage is ever priced twice.
 
-The test also asserts that total savings never exceed the current bill and that every lever is zero or positive on that mixed workload. A negative bar is still possible in one honest case: a model that costs more per token at list price but wins after its cache price is counted. When that happens the report says so in a note and the bar goes below zero, because hiding it would break the sum. The double-count test runs on a workload where that case does not occur.
+The test also asserts that total savings never exceed the current bill and that every lever is zero or positive on that mixed workload. A negative bar is still possible in one honest case: a model that costs more per token at list price but wins after its cache price is counted. When that happens the report says so in a note and the bar goes below zero, because hiding it would break the sum. The double-count test runs on a workload where that case does not occur; a separate test covers it and checks the sum there too.
 
 ## What is not covered yet
 
