@@ -84,8 +84,24 @@ export default function NewWorkloadForm() {
     const parsed = workloadSchema.safeParse(draft);
 
     if (!parsed.success) {
-      setErrors(collectErrors(draft.lines, parsed.error.issues));
-      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      const fieldErrors = collectErrors(draft.lines, parsed.error.issues);
+      setErrors(fieldErrors);
+
+      // Send the cursor to the first field that needs fixing. The name carries
+      // the line id, so this finds the right input even after a remove.
+      const firstField = Object.keys(fieldErrors)[0];
+      const target = firstField
+        ? formRef.current?.querySelector<HTMLElement>(
+            `[name="${firstField}"]`,
+          )
+        : null;
+
+      if (target) {
+        target.focus();
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
       return;
     }
 

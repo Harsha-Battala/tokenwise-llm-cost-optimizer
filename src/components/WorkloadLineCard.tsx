@@ -65,6 +65,7 @@ export default function WorkloadLineCard({
           </label>
           <input
             id={`${baseId}-label`}
+            name={fieldKey(line.id, "label")}
             className={fieldClass}
             value={line.label}
             onChange={(event) => onChange({ label: event.target.value })}
@@ -86,6 +87,7 @@ export default function WorkloadLineCard({
           </label>
           <select
             id={`${baseId}-task`}
+            name={fieldKey(line.id, "task")}
             className={fieldClass}
             value={line.task}
             onChange={(event) =>
@@ -106,6 +108,7 @@ export default function WorkloadLineCard({
           </label>
           <select
             id={`${baseId}-quality`}
+            name={fieldKey(line.id, "quality")}
             className={fieldClass}
             value={line.quality}
             onChange={(event) =>
@@ -128,6 +131,7 @@ export default function WorkloadLineCard({
           </label>
           <select
             id={`${baseId}-provider`}
+            name={fieldKey(line.id, "provider")}
             className={fieldClass}
             value={provider}
             onChange={(event) => changeProvider(event.target.value as ProviderId)}
@@ -146,6 +150,7 @@ export default function WorkloadLineCard({
           </label>
           <select
             id={`${baseId}-model`}
+            name={fieldKey(line.id, "currentModelId")}
             className={fieldClass}
             value={line.currentModelId}
             onChange={(event) => onChange({ currentModelId: event.target.value })}
@@ -164,6 +169,7 @@ export default function WorkloadLineCard({
           </label>
           <input
             id={`${baseId}-requests`}
+            name={fieldKey(line.id, "requestsPerMonth")}
             className={fieldClass}
             type="number"
             inputMode="numeric"
@@ -193,6 +199,7 @@ export default function WorkloadLineCard({
           </label>
           <input
             id={`${baseId}-input`}
+            name={fieldKey(line.id, "inputTokensPerRequest")}
             className={fieldClass}
             type="number"
             inputMode="numeric"
@@ -222,6 +229,7 @@ export default function WorkloadLineCard({
           </label>
           <input
             id={`${baseId}-output`}
+            name={fieldKey(line.id, "outputTokensPerRequest")}
             className={fieldClass}
             type="number"
             inputMode="numeric"
@@ -251,6 +259,7 @@ export default function WorkloadLineCard({
           </label>
           <input
             id={`${baseId}-prefix`}
+            name={fieldKey(line.id, "repeatedPrefixPercent")}
             className={fieldClass}
             type="number"
             inputMode="numeric"
@@ -281,6 +290,7 @@ export default function WorkloadLineCard({
           </label>
           <input
             id={`${baseId}-batch`}
+            name={fieldKey(line.id, "batchablePercent")}
             className={fieldClass}
             type="number"
             inputMode="numeric"
