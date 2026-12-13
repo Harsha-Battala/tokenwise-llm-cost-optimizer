@@ -92,6 +92,13 @@ export interface ModelPricing {
   cacheWritePerMTok: number;
   /** Fraction taken off both input and output for batch work. 0 means no batch. */
   batchDiscount: number;
+  /**
+   * True only where the provider's own docs say the batch discount still
+   * applies to tokens that came from the cache. Where that is not documented,
+   * the engine treats caching and batch as alternatives for the same tokens
+   * instead of multiplying the two discounts together.
+   */
+  batchStacksWithCaching: boolean;
   caching: boolean;
   batching: boolean;
   sourceUrl: string;
@@ -122,7 +129,7 @@ export const PRICING: readonly ProviderPricing[] = [
     pricingUrl: openaiUrl,
     checkedOn: PRICING_CHECKED_ON,
     notes:
-      "Standard tier, short context. The cache write price is the 30 minute retention rate. Batch is 50% off and applies to the Batch API only.",
+      "Standard tier, short context. The cache write price is the 30 minute retention rate. Batch is 50% off and applies to the Batch API only. The page does not say whether that batch price also applies to cached input, so the engine prices caching and batch as alternatives for the same tokens rather than multiplying the two discounts.",
     models: [
       {
         id: "gpt-6.3-astra",
@@ -137,6 +144,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: false,
         sourceUrl: openaiUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -153,6 +161,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: false,
         sourceUrl: openaiUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -169,6 +178,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: false,
         sourceUrl: openaiUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -195,6 +205,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: true,
         sourceUrl: anthropicUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -211,6 +222,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: true,
         sourceUrl: anthropicUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -227,6 +239,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: true,
         sourceUrl: anthropicUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -238,7 +251,7 @@ export const PRICING: readonly ProviderPricing[] = [
     pricingUrl: googleUrl,
     checkedOn: PRICING_CHECKED_ON,
     notes:
-      "Paid tier. Gemini 4 models use implicit caching only: there is no separate write fee, so a cache miss is billed at the normal input rate and that input price is stored as the write price. Flash-Lite publishes a cached input rate plus a storage fee per hour; the storage fee is not modelled. Batch is 50% off.",
+      "Paid tier. Gemini 4 models use implicit caching only: there is no separate write fee, so a cache miss is billed at the normal input rate and that input price is stored as the write price. Flash-Lite publishes a cached input rate plus a storage fee per hour; the storage fee is not modelled. Batch is 50% off. The page does not document batch and caching stacking, so the engine treats them as alternatives.",
     models: [
       {
         id: "gemini-4-carbon",
@@ -253,6 +266,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: false,
         sourceUrl: googleUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -269,6 +283,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: false,
         sourceUrl: googleUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -285,6 +300,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: false,
         sourceUrl: googleUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -296,7 +312,7 @@ export const PRICING: readonly ProviderPricing[] = [
     pricingUrl: mistralUrl,
     checkedOn: PRICING_CHECKED_ON,
     notes:
-      "The pricing page quotes the per million token rates. Batch is 50% off. Large 4 publishes a cached input rate and no separate write fee, so a cache miss is billed at the input rate. Small 4 and Ministral 3 publish no cached input rate and are treated as no-cache models.",
+      "The pricing page quotes the per million token rates. Batch is 50% off. Large 4 publishes a cached input rate and no separate write fee, so a cache miss is billed at the input rate. Small 4 and Ministral 3 publish no cached input rate and are treated as no-cache models. Stacking is not documented, so caching and batch are priced as alternatives.",
     models: [
       {
         id: "mistral-large-4",
@@ -311,6 +327,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: true,
         batching: true,
+        batchStacksWithCaching: false,
         sourceUrl: mistralUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -327,6 +344,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: false,
         batching: true,
+        batchStacksWithCaching: false,
         sourceUrl: mistralUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -343,6 +361,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0.5,
         caching: false,
         batching: true,
+        batchStacksWithCaching: false,
         sourceUrl: mistralUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -369,6 +388,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0,
         caching: true,
         batching: false,
+        batchStacksWithCaching: false,
         sourceUrl: deepseekUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -385,6 +405,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0,
         caching: true,
         batching: false,
+        batchStacksWithCaching: false,
         sourceUrl: deepseekUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -411,6 +432,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0,
         caching: false,
         batching: false,
+        batchStacksWithCaching: false,
         sourceUrl: groqUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -427,6 +449,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0,
         caching: false,
         batching: false,
+        batchStacksWithCaching: false,
         sourceUrl: groqUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
@@ -443,6 +466,7 @@ export const PRICING: readonly ProviderPricing[] = [
         batchDiscount: 0,
         caching: false,
         batching: false,
+        batchStacksWithCaching: false,
         sourceUrl: groqUrl,
         checkedOn: PRICING_CHECKED_ON,
       },

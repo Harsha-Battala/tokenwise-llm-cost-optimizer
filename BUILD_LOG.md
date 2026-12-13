@@ -1,6 +1,6 @@
 # Build Log
 
-## Day 1 - 2026-12-11
+## Day 1 — 2026-12-11
 
 **Hours worked:** 3.5
 
@@ -12,7 +12,7 @@
 
 **Tomorrow:** Verify prices on the official pages into PRICING_SOURCES.md, write the typed pricing data for six providers, and build the pure cost engine with at least five tests including a no-double-count proof.
 
-## Day 2 - 2026-12-12
+## Day 2 — 2026-12-12
 
 **Hours worked:** 4
 
@@ -24,7 +24,7 @@
 
 **Tomorrow:** The multi-line workload form with validation and localStorage, the results page with the three honest states, and the lever contribution chart.
 
-## Day 3 - 2026-12-13
+## Day 3 — 2026-12-13
 
 **Hours worked:** 4
 

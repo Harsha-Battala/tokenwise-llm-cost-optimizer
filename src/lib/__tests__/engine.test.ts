@@ -89,14 +89,16 @@ describe("downgrade", () => {
     expect(result.notes.join(" ")).toContain("70%");
   });
 
-  it("says so when the line is already on the cheapest suitable model", () => {
+  it("says so when no cheaper model beats the current one", () => {
     const result = analyseLine(
       line({ currentModelId: "ministral-3-8b", quality: "cheapest" }),
     );
 
     expect(result.chosenModelId).toBe("ministral-3-8b");
     expect(result.savings.model).toBe(0);
-    expect(result.notes.join(" ")).toContain("Already on the cheapest suitable model");
+    expect(result.notes.join(" ")).toContain(
+      "No cheaper model that clears the bar beats your current one",
+    );
   });
 });
 
@@ -356,6 +358,95 @@ describe("model lever split", () => {
   });
 });
 
+describe("plan selection", () => {
+  it("never recommends a plan dearer than the first row of its own list", () => {
+    for (const task of ["chat", "code", "agentic"] as const) {
+      for (const quality of ["frontier", "strong", "cheapest"] as const) {
+        for (const share of [0, 0.5, 1]) {
+          const configured = line({
+            task,
+            quality,
+            repeatedPrefixShare: share,
+            batchableShare: share,
+            currentModelId: "gpt-6.3-astra",
+          });
+          const result = analyseLine(configured);
+          const options = rankModelOptions(configured);
+
+          if (result.easyModelId === null && options.length > 0) {
+            expect(result.finalCost).toBeLessThanOrEqual(
+              options[0].monthlyCost + 1e-6,
+            );
+            expect(result.chosenModelId).toBe(options[0].modelId);
+          }
+          expect(result.finalCost).toBeLessThanOrEqual(result.currentCost + 1e-9);
+        }
+      }
+    }
+  });
+
+  it("keeps the current model when two models tie on price", () => {
+    // Luna and Haiku 5.5 cost the same on this token mix, and the old
+    // alphabetical tie-break moved a Luna user to Haiku for no saving.
+    const tieLine = line({
+      quality: "cheapest",
+      inputTokensPerRequest: 1_000,
+      outputTokensPerRequest: 0,
+    });
+
+    const onLuna = analyseLine({ ...tieLine, currentModelId: "gpt-6-luna" });
+    const onHaiku = analyseLine({
+      ...tieLine,
+      currentModelId: "claude-haiku-5.5",
+    });
+
+    expect(onLuna.chosenModelId).toBe("gpt-6-luna");
+    expect(onHaiku.chosenModelId).toBe("claude-haiku-5.5");
+    expect(onLuna.savings.model).toBe(0);
+    expect(onHaiku.savings.model).toBe(0);
+  });
+
+  it("does not stack caching and batch where the provider is silent", () => {
+    for (const task of ["chat", "rag", "code"] as const) {
+      for (const share of [0.3, 0.6, 1]) {
+        const result = analyseLine(
+          line({
+            task,
+            repeatedPrefixShare: share,
+            batchableShare: share,
+            currentModelId: "claude-sonnet-5.5",
+          }),
+        );
+        const model = getModel(result.chosenModelId);
+
+        if (!model.batchStacksWithCaching) {
+          expect(
+            result.savings.caching > 0 && result.savings.batch > 0,
+          ).toBe(false);
+        }
+      }
+    }
+  });
+
+  it("does stack them for Anthropic, which documents it", () => {
+    const stacked = line({
+      quality: "strong",
+      currentModelId: "claude-sonnet-5.5",
+      requestsPerMonth: 1,
+      inputTokensPerRequest: 1_000_000,
+      outputTokensPerRequest: 0,
+      repeatedPrefixShare: 1,
+      batchableShare: 1,
+    });
+
+    const result = analyseLine(stacked);
+
+    expect(result.chosenModelId).toBe("claude-sonnet-5.5");
+    expect(result.savings.caching).toBeGreaterThan(0);
+    expect(result.savings.batch).toBeGreaterThan(0);
+  });
+});
+
 describe("top model options", () => {
   it("returns three options in ascending monthly cost", () => {
     const options = rankModelOptions(
@@ -379,7 +470,7 @@ describe("top model options", () => {
     }
   });
 
-  it("quotes every option with caching, batch and the Meterline rate", () => {
+  it("quotes every option at its best allowed lever combination", () => {
     const configured = line({
       quality: "cheapest",
       repeatedPrefixShare: 0.5,
@@ -387,12 +478,20 @@ describe("top model options", () => {
     });
 
     for (const option of rankModelOptions(configured)) {
-      const beforeDiscount = estimateLineCost(option.modelId, configured, {
-        cache: true,
-        batch: true,
-      });
-      const expected = beforeDiscount * (1 - ENGINE_DEFAULTS.meterlineDiscount);
-      expect(option.monthlyCost).toBeCloseTo(expected, 10);
+      const model = getModel(option.modelId);
+      const combos = [
+        {},
+        { cache: true },
+        { batch: true },
+        ...(model.batchStacksWithCaching ? [{ cache: true, batch: true }] : []),
+      ];
+      const best = Math.min(
+        ...combos.map((combo) => estimateLineCost(option.modelId, configured, combo)),
+      );
+      expect(option.monthlyCost).toBeCloseTo(
+        best * (1 - ENGINE_DEFAULTS.meterlineDiscount),
+        10,
+      );
     }
   });
 

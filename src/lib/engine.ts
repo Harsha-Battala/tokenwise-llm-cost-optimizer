@@ -9,11 +9,18 @@
  * numbers are differences between consecutive stages, so they always add up to
  * the total and a dollar can never be counted twice.
  *
- *   1. Base model   downgrade or routing, whichever saves more without
- *                   breaking the quality requirement
- *   2. Caching      on the model chosen in step 1
- *   3. Batch        on the share of the remaining spend that can wait
+ *   1. Base model   a straight downgrade or a routing split, whichever prices
+ *                   lower once that plan's own caching and batch are counted
+ *   2. Caching      on the model chosen in step 1, where it pays at this rate
+ *   3. Batch        on the share that can wait, as an alternative to caching
+ *                   unless the provider documents that the two stack
  *   4. Meterline    a flat 20% off what is left
+ *
+ * The plan is chosen by the same cost function the top-three list uses, so the
+ * recommendation is always the first row of its own list. On a tie the plan
+ * that keeps today's setup wins, because switching model for the same bill is
+ * churn. A model can be dearer per token and still win after its cache prices,
+ * which shows up as a negative model bar with a note that says why.
  */
 
 import {
@@ -124,6 +131,10 @@ function normalizeOptions(options: EngineOptions = {}): Required<EngineOptions> 
  * Caching splits only the repeated-prefix share of input tokens. At the assumed
  * hit rate those tokens are billed as cache reads, and the rest as cache
  * writes. The output tokens are never cached, because the response is new text.
+ *
+ * Passing cache and batch together is a raw what-if: this function multiplies
+ * both discounts. The planner never does that for a provider that has not
+ * documented stacking, because it picks the better of the two instead.
  */
 function costOnModel(
   model: ModelPricing,
@@ -194,22 +205,6 @@ export function isModelSuitable(model: ModelPricing, line: WorkloadLine): boolea
   return allowedTiers(line.quality, line.task).includes(tierFor(model, line.task));
 }
 
-export function cheapestSuitableModel(line: WorkloadLine): ModelPricing {
-  const candidates = ALL_MODELS.filter((model) => isModelSuitable(model, line));
-  if (candidates.length === 0) {
-    throw new Error(`No model meets the ${line.quality} requirement for ${line.task}`);
-  }
-
-  return candidates.reduce((best, model) => {
-    const cost = estimateLineCost(model.id, line);
-    const bestCost = estimateLineCost(best.id, line);
-    if (cost < bestCost) return model;
-    if (cost > bestCost) return best;
-    // Stable tie-break so the same input always produces the same report.
-    return model.id < best.id ? model : best;
-  });
-}
-
 /** Cheapest model that could take the easy share of a routed line. */
 function cheapestEasyModel(line: WorkloadLine): ModelPricing {
   const maxTier: Tier = line.task === "agentic" ? 2 : 3;
@@ -231,6 +226,26 @@ interface Plan {
   /** Share of requests that go to the easy model. */
   easyShare: number;
   routed: boolean;
+}
+
+const EPSILON = 1e-9;
+
+/** The four ways the two optional levers can be switched on. */
+const LEVER_COMBOS = [
+  { cache: false, batch: false },
+  { cache: true, batch: false },
+  { cache: false, batch: true },
+  { cache: true, batch: true },
+] as const;
+
+type LeverCombo = (typeof LEVER_COMBOS)[number];
+
+interface Candidate {
+  plan: Plan;
+  cache: boolean;
+  batch: boolean;
+  /** Cost with those levers, before the Meterline discount. */
+  cost: number;
 }
 
 function planCost(
@@ -268,12 +283,67 @@ function planCost(
   return total;
 }
 
+/**
+ * Where a provider has not documented that its batch discount still applies to
+ * cached tokens, the two levers cannot be multiplied together: one token can
+ * take the cache price or the batch price, not both.
+ */
+function comboAllowed(plan: Plan, combo: LeverCombo): boolean {
+  if (!combo.cache || !combo.batch) return true;
+  if (!getModel(plan.primaryModelId).batchStacksWithCaching) return false;
+  if (plan.easyModelId && !getModel(plan.easyModelId).batchStacksWithCaching) {
+    return false;
+  }
+  return true;
+}
+
+function candidatesFor(
+  plan: Plan,
+  line: WorkloadLine,
+  options: Required<EngineOptions>,
+): Candidate[] {
+  return LEVER_COMBOS.filter((combo) => comboAllowed(plan, combo)).map(
+    (combo) => ({
+      plan,
+      cache: combo.cache,
+      batch: combo.batch,
+      cost: planCost(plan, line, options, combo.cache, combo.batch),
+    }),
+  );
+}
+
+function samePlan(a: Plan, b: Plan): boolean {
+  return (
+    a.primaryModelId === b.primaryModelId && a.easyModelId === b.easyModelId
+  );
+}
+
+/**
+ * The cheapest allowed plan wins. On an exact tie the plan that keeps today's
+ * setup wins, because switching model for the same bill is churn. A stable id
+ * order is the last resort, so two runs over the same input agree.
+ */
+function betterChoice(
+  candidate: Candidate,
+  best: Candidate,
+  currentPlan: Plan,
+): boolean {
+  if (candidate.cost < best.cost - EPSILON) return true;
+  if (candidate.cost > best.cost + EPSILON) return false;
+
+  const candidateIsCurrent = samePlan(candidate.plan, currentPlan);
+  const bestIsCurrent = samePlan(best.plan, currentPlan);
+  if (candidateIsCurrent !== bestIsCurrent) return candidateIsCurrent;
+
+  return candidate.plan.primaryModelId < best.plan.primaryModelId;
+}
+
 function buildNotes(
   line: WorkloadLine,
   plan: Plan,
   chosen: ModelPricing,
   currentCost: number,
-  modelCost: number,
+  baseCost: number,
 ): string[] {
   const notes: string[] = [];
   const qualityPhrase =
@@ -291,10 +361,20 @@ function buildNotes(
     );
   } else if (chosen.id !== line.currentModelId) {
     notes.push(
-      `Moved to ${chosen.displayName}, the cheapest model that still clears ${qualityPhrase}.`,
+      `Moved to ${chosen.displayName}, the cheapest way to run this line that still clears ${qualityPhrase}.`,
     );
-  } else if (modelCost >= currentCost) {
-    notes.push("Already on the cheapest suitable model, so the model lever saves nothing.");
+  } else if (baseCost >= currentCost - EPSILON) {
+    notes.push(
+      "No cheaper model that clears the bar beats your current one, so the model lever saves nothing.",
+    );
+  }
+
+  // A model can be dearer per token and still win once its cache and batch
+  // prices are counted. Say that out loud instead of hiding a negative bar.
+  if (chosen.id !== line.currentModelId && baseCost > currentCost + EPSILON) {
+    notes.push(
+      `${chosen.displayName} costs more per token at list price. Its cheaper caching and batch prices are what make the plan cheaper overall.`,
+    );
   }
 
   if (!chosen.caching) {
@@ -316,18 +396,30 @@ export function analyseLine(
     cacheHitRate: resolved.cacheHitRate,
   });
 
-  // Lever 1: base model. Downgrade and routing are alternatives, so price both
-  // and keep the cheaper one that still satisfies the quality requirement.
-  const downgrade = cheapestSuitableModel(line);
-  let plan: Plan = {
-    primaryModelId: downgrade.id,
+  const currentPlan: Plan = {
+    primaryModelId: line.currentModelId,
     easyModelId: null,
     easyShare: 0,
     routed: false,
   };
-  let modelCost = estimateLineCost(downgrade.id, line, {
-    cacheHitRate: resolved.cacheHitRate,
-  });
+
+  // Every plan is priced with the same rules and the same levers, so the plan
+  // shown is always the cheapest thing in its own top-three list. Doing nothing
+  // is one of the candidates, which is why the bill can never go up.
+  const candidates: Candidate[] = candidatesFor(currentPlan, line, resolved);
+
+  for (const model of ALL_MODELS) {
+    if (model.id === line.currentModelId || !isModelSuitable(model, line)) {
+      continue;
+    }
+    const downgradePlan: Plan = {
+      primaryModelId: model.id,
+      easyModelId: null,
+      easyShare: 0,
+      routed: false,
+    };
+    candidates.push(...candidatesFor(downgradePlan, line, resolved));
+  }
 
   if (line.quality !== "cheapest") {
     const easy = cheapestEasyModel(line);
@@ -338,45 +430,52 @@ export function analyseLine(
         easyShare: resolved.routingEasyShare,
         routed: true,
       };
-      const routingCost = planCost(routingPlan, line, resolved, false, false);
-      if (routingCost < modelCost) {
-        plan = routingPlan;
-        modelCost = routingCost;
-      }
+      candidates.push(...candidatesFor(routingPlan, line, resolved));
     }
   }
 
-  // Never claim a saving that makes the bill bigger. Keep today's setup instead.
-  if (modelCost > currentCost) {
-    plan = {
-      primaryModelId: line.currentModelId,
-      easyModelId: null,
-      easyShare: 0,
-      routed: false,
-    };
-    modelCost = currentCost;
+  let best = candidates[0];
+  for (const candidate of candidates.slice(1)) {
+    if (betterChoice(candidate, best, currentPlan)) best = candidate;
   }
 
-  // Lever 2: caching, priced on the model or split chosen above.
-  const cachedCost = planCost(plan, line, resolved, true, false);
-  const afterCaching = Math.min(modelCost, cachedCost);
+  // Never claim a saving that makes the bill bigger.
+  if (best.cost > currentCost + EPSILON) {
+    best = { plan: currentPlan, cache: false, batch: false, cost: currentCost };
+  }
 
-  // Lever 3: batch, applied to the waitable share of what remains.
-  const afterBatch = planCost(plan, line, resolved, true, true);
+  const plan = best.plan;
+  const baseCost = planCost(plan, line, resolved, false, false);
+  const afterCaching = best.cache
+    ? planCost(plan, line, resolved, true, false)
+    : baseCost;
+  const afterBatch = planCost(plan, line, resolved, best.cache, best.batch);
 
   // Lever 4: the Meterline discount comes off whatever is left.
   const finalCost = afterBatch * (1 - resolved.meterlineDiscount);
 
   const chosenModel = getModel(plan.primaryModelId);
-  const notes = buildNotes(line, plan, chosenModel, currentCost, modelCost);
+  const notes = buildNotes(line, plan, chosenModel, currentCost, baseCost);
 
-  if (cachedCost > modelCost) {
-    notes.push("Caching would cost more than it saves at this hit rate, so it is not counted.");
+  if (
+    chosenModel.caching &&
+    !best.cache &&
+    planCost(plan, line, resolved, true, false) > baseCost + EPSILON
+  ) {
+    notes.push(
+      "Caching would cost more than it saves at this hit rate, so it is not counted.",
+    );
+  }
+
+  if (chosenModel.caching && !best.cache && best.batch && !chosenModel.batchStacksWithCaching) {
+    notes.push(
+      "This provider does not document batch stacking with caching, so the two are priced as alternatives and batch wins for this line.",
+    );
   }
 
   const savings: LeverSavings = {
-    model: currentCost - modelCost,
-    caching: modelCost - afterCaching,
+    model: currentCost - baseCost,
+    caching: baseCost - afterCaching,
     batch: afterCaching - afterBatch,
     meterline: afterBatch - finalCost,
   };
@@ -456,11 +555,13 @@ export interface RankedOption {
   modelId: string;
   monthlyCost: number;
   tier: Tier;
-}/**
- * The cheapest models that clear this line's quality bar, priced with caching
- * and batch switched on and the Meterline rate applied, so every option in the
- * list is quoted on the same terms as the plan itself. Ties fall back to the
- * model id, which keeps the order stable between two runs of the same workload.
+}
+
+/**
+ * The cheapest models that clear this line's quality bar, priced the same way
+ * the plan is priced: the best allowed combination of caching and batch, then
+ * the Meterline rate. Because the plan is chosen with this same function of
+ * cost, the recommended model is always the first row of its own list.
  */
 export function rankModelOptions(
   line: WorkloadLine,
@@ -469,25 +570,31 @@ export function rankModelOptions(
   const resolved = normalizeOptions();
 
   return ALL_MODELS.filter((model) => isModelSuitable(model, line))
-    .map((model) => ({
-      modelId: model.id,
-      tier: tierFor(model, line.task),
-      monthlyCost:
-        planCost(
-          {
-            primaryModelId: model.id,
-            easyModelId: null,
-            easyShare: 0,
-            routed: false,
-          },
-          line,
-          resolved,
-          true,
-          true,
-        ) *
-        (1 - resolved.meterlineDiscount),
-    }))
-    .sort((a, b) => a.monthlyCost - b.monthlyCost || a.modelId.localeCompare(b.modelId))
+    .map((model) => {
+      const plan: Plan = {
+        primaryModelId: model.id,
+        easyModelId: null,
+        easyShare: 0,
+        routed: false,
+      };
+      const best = candidatesFor(plan, line, resolved).reduce((lowest, combo) =>
+        combo.cost < lowest.cost ? combo : lowest,
+      );
+
+      return {
+        modelId: model.id,
+        tier: tierFor(model, line.task),
+        monthlyCost: best.cost * (1 - resolved.meterlineDiscount),
+      };
+    })
+    .sort((a, b) => {
+      if (Math.abs(a.monthlyCost - b.monthlyCost) > EPSILON) {
+        return a.monthlyCost - b.monthlyCost;
+      }
+      if (a.modelId === line.currentModelId) return -1;
+      if (b.modelId === line.currentModelId) return 1;
+      return a.modelId.localeCompare(b.modelId);
+    })
     .slice(0, limit);
 }
 

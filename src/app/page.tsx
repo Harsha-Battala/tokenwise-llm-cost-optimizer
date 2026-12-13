@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 
 import { PRICING_CHECKED_ON } from "@/lib/pricing";
 

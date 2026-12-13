@@ -72,6 +72,7 @@ export default function LeverBars({ savings, split }: Props) {
         {LEVERS.map((lever) => {
           const value = values[lever.key];
           const shown = value >= 0.005;
+          const costsMore = value <= -0.005;
           const percent = share(value, total);
           return (
             <li key={lever.key}>
@@ -96,7 +97,9 @@ export default function LeverBars({ savings, split }: Props) {
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
                 {shown
                   ? `${percent}% of the saving. ${lever.hint}.`
-                  : `Adds nothing on these numbers. ${lever.hint}.`}
+                  : costsMore
+                    ? `${money(-value)} a month more at list price. The cache and batch prices below more than cover it.`
+                    : `Adds nothing on these numbers. ${lever.hint}.`}
               </p>
             </li>
           );
