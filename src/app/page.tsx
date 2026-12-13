@@ -1,4 +1,8 @@
-﻿const levers = [
+﻿import Link from "next/link";
+
+import { PRICING_CHECKED_ON } from "@/lib/pricing";
+
+const levers = [
   {
     title: "Right-size the model",
     body: "See which cheaper models still clear your quality bar for each task type, backed by public benchmarks.",
@@ -16,7 +20,7 @@
 export default function Home() {
   return (
     <main className="flex-1">
-      <div className="mx-auto flex w-full max-w-5xl flex-col gap-20 px-6 py-20 sm:py-28">
+      <div className="mx-auto flex w-full max-w-5xl flex-col gap-16 px-6 py-20 sm:py-28">
         <header className="flex flex-col gap-6">
           <div className="flex items-center gap-2 text-sm font-medium tracking-tight">
             <span
@@ -32,16 +36,27 @@ export default function Home() {
 
           <p className="max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl">
             Most teams pick one model at launch and never revisit it. TokenWise
-            shows what your LLM workload should cost â€” and exactly which levers
-            get you there.
+            shows what your LLM workload should cost, and which levers get you
+            there.
           </p>
 
-          <p className="max-w-2xl rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">
-            <strong className="font-medium text-slate-900">
-              Work in progress:
-            </strong>{" "}
-            the cost engine and workload intake are being built this week. The
-            deployed skeleton is live so the pipeline is proven end to end.
+          <div className="flex flex-wrap items-center gap-4">
+            <Link
+              href="/new"
+              className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-700"
+            >
+              Run my workload
+            </Link>
+            <a
+              href="#what-it-does"
+              className="text-sm font-medium text-slate-600 underline decoration-slate-300 underline-offset-4 transition hover:text-slate-900 hover:decoration-slate-900"
+            >
+              See how the math works
+            </a>
+          </div>
+
+          <p className="text-xs text-slate-500">
+            No login, no API keys. Prices checked {PRICING_CHECKED_ON}.
           </p>
         </header>
 
@@ -67,8 +82,12 @@ export default function Home() {
             ))}
           </ul>
         </section>
+
+        <footer className="border-t border-slate-200 pt-6 text-xs text-slate-500">
+          Built by Meterline. The calculator runs in your browser and keeps your
+          draft on your device.
+        </footer>
       </div>
     </main>
   );
 }
-

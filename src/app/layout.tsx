@@ -25,10 +25,12 @@ const appUrl =
 const description =
   "TokenWise finds the models that meet your quality bar and the pricing levers you are missing: prompt caching, batch pricing and routing. Then it shows your real monthly and annual savings.";
 
+const siteTitle = "TokenWise: Make Every Token Count";
+
 export const metadata: Metadata = {
   metadataBase: new URL(appUrl),
   title: {
-    default: "TokenWise â€” Make Every Token Count",
+    default: siteTitle,
     template: "%s | TokenWise",
   },
   description,
@@ -37,12 +39,12 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "TokenWise",
-    title: "TokenWise â€” Make Every Token Count",
+    title: siteTitle,
     description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "TokenWise â€” Make Every Token Count",
+    title: siteTitle,
     description,
   },
 };
@@ -57,4 +59,3 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
-
