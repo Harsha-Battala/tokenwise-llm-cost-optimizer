@@ -287,7 +287,7 @@ function buildNotes(
     const easy = getModel(plan.easyModelId);
     const easyPercent = Math.round(clampShare(plan.easyShare) * 100);
     notes.push(
-      `${easyPercent}% of requests move to ${easy.displayName} and the rest stay on ${getModel(line.currentModelId).displayName}.`,
+      `Routing wins here: ${easyPercent}% of this traffic does not need ${qualityPhrase}, so it goes to ${easy.displayName}.`,
     );
   } else if (chosen.id !== line.currentModelId) {
     notes.push(
@@ -429,13 +429,34 @@ export function sumLeverSavings(savings: LeverSavings): number {
   return savings.model + savings.caching + savings.batch + savings.meterline;
 }
 
+/**
+ * The model lever is a downgrade or a routing split on each line, never both.
+ * The report shows them as separate bars, so this splits the model saving by
+ * the plan each line actually took. The two parts always add up to the model
+ * total, because every line does one or the other.
+ */
+export function splitModelSavings(lines: readonly LineResult[]): {
+  downgrade: number;
+  routing: number;
+} {
+  return lines.reduce(
+    (split, line) => {
+      if (line.easyModelId) {
+        split.routing += line.savings.model;
+      } else {
+        split.downgrade += line.savings.model;
+      }
+      return split;
+    },
+    { downgrade: 0, routing: 0 },
+  );
+}
+
 export interface RankedOption {
   modelId: string;
   monthlyCost: number;
   tier: Tier;
-}
-
-/**
+}/**
  * The cheapest models that clear this line's quality bar, priced with caching
  * and batch switched on and the Meterline rate applied, so every option in the
  * list is quoted on the same terms as the plan itself. Ties fall back to the

@@ -7,6 +7,7 @@ import {
   classifySavings,
   estimateLineCost,
   rankModelOptions,
+  splitModelSavings,
   sumLeverSavings,
   type WorkloadLine,
 } from "@/lib/engine";
@@ -316,6 +317,42 @@ describe("price data", () => {
   it("finds models by id and rejects unknown ids", () => {
     expect(findModel("gpt-6.3-astra")?.displayName).toBe("GPT-6.3 Astra");
     expect(findModel("does-not-exist")).toBeUndefined();
+  });
+});
+
+describe("model lever split", () => {
+  it("puts a routed line's saving in routing and a downgraded line's in downgrade", () => {
+    const report = analyseWorkload([
+      line({ id: "strong", currentModelId: "gpt-6.3-astra", quality: "strong" }),
+      line({
+        id: "frontier",
+        currentModelId: "gpt-6.3-astra",
+        quality: "frontier",
+      }),
+    ]);
+
+    const routed = report.lines.find((result) => result.easyModelId !== null);
+    const downgraded = report.lines.find((result) => result.easyModelId === null);
+    const split = splitModelSavings(report.lines);
+
+    expect(routed).toBeDefined();
+    expect(downgraded).toBeDefined();
+    if (!routed || !downgraded) return;
+
+    expect(split.routing).toBeCloseTo(routed.savings.model, 10);
+    expect(split.downgrade).toBeCloseTo(downgraded.savings.model, 10);
+    expect(split.downgrade + split.routing).toBeCloseTo(
+      report.totals.savings.model,
+      10,
+    );
+  });
+
+  it("reports no routing at all when nothing is routed", () => {
+    const report = analyseWorkload([line({ quality: "strong" })]);
+    const split = splitModelSavings(report.lines);
+
+    expect(split.routing).toBe(0);
+    expect(split.downgrade).toBeCloseTo(report.totals.savings.model, 10);
   });
 });
 

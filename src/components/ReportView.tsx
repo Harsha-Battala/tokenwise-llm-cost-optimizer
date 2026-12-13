@@ -11,6 +11,7 @@ import {
   analyseWorkload,
   classifySavings,
   rankModelOptions,
+  splitModelSavings,
 } from "@/lib/engine";
 import { count, money } from "@/lib/format";
 import { PRICING_CHECKED_ON } from "@/lib/pricing";
@@ -114,7 +115,8 @@ export default function ReportView() {
         </div>
         <p className="mt-3 text-xs text-slate-500 tabular-nums">
           {lines.length} {lines.length === 1 ? "line" : "lines"} ·{" "}
-          {count(totalRequests)} requests a month · prices from{" "}
+          {count(totalRequests)}{" "}
+          {totalRequests === 1 ? "request" : "requests"} a month · prices from{" "}
           <span className="whitespace-nowrap">{PRICING_CHECKED_ON}</span>
         </p>
       </section>
@@ -206,12 +208,18 @@ export default function ReportView() {
         >
           Where the saving comes from
         </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
-          Each lever is priced after the one before it, so the four bars add up
-          to the total. No dollar is counted twice.
-        </p>
+        {monthlySaving >= 0.005 && (
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+            The model lever is a downgrade or a routing split, never both. Each
+            stage is priced after the one before it, so the bars add up to the
+            total. No dollar is counted twice.
+          </p>
+        )}
         <div className="mt-4">
-          <LeverBars savings={report.totals.savings} />
+          <LeverBars
+            savings={report.totals.savings}
+            split={splitModelSavings(report.lines)}
+          />
         </div>
       </section>
 

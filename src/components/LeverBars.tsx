@@ -3,10 +3,16 @@ import { money, share } from "@/lib/format";
 
 const LEVERS = [
   {
-    key: "model",
-    label: "Right-size the model",
-    hint: "A cheaper model that still clears the bar, or routing the easy requests",
+    key: "downgrade",
+    label: "Downgrade",
+    hint: "The same work on a cheaper model that still clears the bar",
     bar: "bg-slate-900",
+  },
+  {
+    key: "routing",
+    label: "Routing",
+    hint: "The easy requests sent to a smaller model while the rest stay put",
+    bar: "bg-indigo-500",
   },
   {
     key: "caching",
@@ -28,14 +34,44 @@ const LEVERS = [
   },
 ] as const;
 
-export default function LeverBars({ savings }: { savings: LeverSavings }) {
-  const total = LEVERS.reduce((sum, lever) => sum + savings[lever.key], 0);
+interface Props {
+  savings: LeverSavings;
+  /** The model saving split by the plan each line took. */
+  split: { downgrade: number; routing: number };
+}
+
+export default function LeverBars({ savings, split }: Props) {
+  const values: Record<(typeof LEVERS)[number]["key"], number> = {
+    downgrade: split.downgrade,
+    routing: split.routing,
+    caching: savings.caching,
+    batch: savings.batch,
+    meterline: savings.meterline,
+  };
+
+  const total = LEVERS.reduce((sum, lever) => sum + values[lever.key], 0);
+  // Below half a cent the money renders as $0.00, so a percentage of it is
+  // noise. Say that once instead of charting five empty bars.
+  const counts = total >= 0.005;
+
+  if (!counts) {
+    return (
+      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <p className="text-sm leading-relaxed text-slate-600">
+          No lever saves even a cent on this workload. The model choice is
+          already near the floor for this token mix, there is no prefix worth
+          caching, nothing can wait in a batch, and 20% off nothing is nothing.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
       <ul className="flex flex-col gap-5">
         {LEVERS.map((lever) => {
-          const value = savings[lever.key];
+          const value = values[lever.key];
+          const shown = value >= 0.005;
           const percent = share(value, total);
           return (
             <li key={lever.key}>
@@ -54,13 +90,13 @@ export default function LeverBars({ savings }: { savings: LeverSavings }) {
               >
                 <div
                   className={`h-full rounded-full ${lever.bar}`}
-                  style={{ width: `${percent}%` }}
+                  style={{ width: `${shown ? percent : 0}%` }}
                 />
               </div>
               <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                {value > 0
+                {shown
                   ? `${percent}% of the saving. ${lever.hint}.`
-                  : `Not counted for this plan. ${lever.hint}.`}
+                  : `Adds nothing on these numbers. ${lever.hint}.`}
               </p>
             </li>
           );
