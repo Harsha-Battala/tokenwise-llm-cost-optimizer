@@ -79,39 +79,39 @@ export default function ReportView() {
   return (
     <div className="mt-8 flex flex-col gap-12">
       <section aria-label="Headline numbers">
-        <dl className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
               You spend today
-            </dt>
-            <dd className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+            </p>
+            <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
               {money(report.totals.currentCost)}
               <span className="text-base font-normal text-slate-500"> /mo</span>
-            </dd>
+            </p>
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <dt className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
               Same work, optimised
-            </dt>
-            <dd className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+            </p>
+            <p className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
               {money(report.totals.finalCost)}
               <span className="text-base font-normal text-slate-500"> /mo</span>
-            </dd>
+            </p>
           </div>
 
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm">
-            <dt className="text-xs font-medium uppercase tracking-wide text-emerald-800">
+            <p className="text-xs font-medium uppercase tracking-wide text-emerald-800">
               Saved over a year
-            </dt>
-            <dd className="mt-2 text-3xl font-semibold tracking-tight text-emerald-900 tabular-nums">
+            </p>
+            <p className="mt-2 text-3xl font-semibold tracking-tight text-emerald-900 tabular-nums">
               {money(annualSaving)}
-            </dd>
+            </p>
             <p className="mt-1 text-xs text-emerald-800 tabular-nums">
               {money(monthlySaving)} a month
             </p>
           </div>
-        </dl>
+        </div>
         <p className="mt-3 text-xs text-slate-500 tabular-nums">
           {lines.length} {lines.length === 1 ? "line" : "lines"} ·{" "}
           {count(totalRequests)} requests a month · prices from{" "}

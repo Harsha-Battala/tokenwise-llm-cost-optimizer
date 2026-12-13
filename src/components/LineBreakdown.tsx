@@ -50,43 +50,43 @@ export default function LineBreakdown({
         </span>
       </div>
 
-      <dl className="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+      <div className="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-[1fr_auto_1fr] sm:items-center">
         <div>
-          <dt className="text-xs uppercase tracking-wide text-slate-500">
+          <p className="text-xs uppercase tracking-wide text-slate-500">
             Today
-          </dt>
-          <dd className="mt-1 text-sm font-medium text-slate-900">
+          </p>
+          <p className="mt-1 text-sm font-medium text-slate-900">
             {current.displayName}
-          </dd>
-          <dd className="text-sm text-slate-600 tabular-nums">
+          </p>
+          <p className="text-sm text-slate-600 tabular-nums">
             {money(result.currentCost)}/mo
-          </dd>
+          </p>
         </div>
 
-        <div aria-hidden="true" className="hidden text-slate-400 sm:block">
+        <div aria-hidden="true" className="hidden text-slate-500 sm:block">
           →
         </div>
 
         <div className="border-t border-slate-200 pt-4 sm:border-0 sm:pt-0">
-          <dt className="text-xs uppercase tracking-wide text-slate-500">
+          <p className="text-xs uppercase tracking-wide text-slate-500">
             Recommended
-          </dt>
-          <dd className="mt-1 text-sm font-medium text-slate-900">
+          </p>
+          <p className="mt-1 text-sm font-medium text-slate-900">
             {easy
               ? `${easy.displayName}, for most requests`
               : chosen.displayName}
-          </dd>
-          <dd className="text-sm text-slate-600 tabular-nums">
+          </p>
+          <p className="text-sm text-slate-600 tabular-nums">
             {money(result.finalCost)}/mo
-          </dd>
+          </p>
           {easy && (
-            <dd className="mt-1 text-xs leading-relaxed text-slate-500">
+            <p className="mt-1 text-xs leading-relaxed text-slate-500">
               {Math.round(routingShare * 100)}% of requests move here; the rest
               stay on {current.displayName}.
-            </dd>
+            </p>
           )}
         </div>
-      </dl>
+      </div>
 
       <p className="mt-4 text-sm leading-relaxed text-slate-700">{reason}</p>
 
@@ -127,7 +127,7 @@ export default function LineBreakdown({
               >
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-slate-900">
-                    <span className="mr-1.5 text-slate-400 tabular-nums">
+                    <span className="mr-1.5 text-slate-500 tabular-nums">
                       {index + 1}.
                     </span>
                     {model.displayName}
