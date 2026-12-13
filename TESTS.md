@@ -6,7 +6,7 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 
 ## Current suite
 
-48 tests across five files: 24 engine, 11 schema, 7 storage, 4 formatting, 2 smoke.
+50 tests across five files: 26 engine, 11 schema, 7 storage, 4 formatting, 2 smoke.
 
 | File | Test | What it proves |
 | --- | --- | --- |
@@ -36,6 +36,8 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 | `engine.test.ts` | frontier lines only see tier 1 | A frontier requirement never offers a cheaper tier just because it costs less |
 | `engine.test.ts` | options are quoted on the plan's terms | Every option price equals its cached and batched cost minus the Meterline rate |
 | `engine.test.ts` | the order is stable | Two runs over the same line return the same list, so a report does not shuffle |
+| `engine.test.ts` | the model saving splits by plan | A routed line's saving lands in routing, a downgraded line's in downgrade, and the two add up to the model total |
+| `engine.test.ts` | no routing when nothing is routed | A workload with no split reports routing as zero, not as a rounding crumb |
 | `schema.test.ts` | coercion and a valid line | String inputs from the form become numbers, and the default model survives |
 | `schema.test.ts` | a line needs a name | Whitespace does not count as a label |
 | `schema.test.ts` | zero requests rejected | An empty workload cannot be priced as zero |
