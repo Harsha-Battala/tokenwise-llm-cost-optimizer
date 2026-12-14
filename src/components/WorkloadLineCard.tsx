@@ -28,6 +28,15 @@ const fieldClass =
 
 const labelClass = "text-xs font-medium text-slate-600";
 
+/** Marks a value the reader guessed rather than read. */
+function InferredTag() {
+  return (
+    <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+      guessed
+    </span>
+  );
+}
+
 export default function WorkloadLineCard({
   line,
   index,
@@ -42,6 +51,10 @@ export default function WorkloadLineCard({
 
   function error(field: string): string | undefined {
     return errors[fieldKey(line.id, field)];
+  }
+
+  function guessed(field: string): boolean {
+    return line.inferred?.includes(field) ?? false;
   }
 
   function describedBy(field: string): string | undefined {
@@ -62,6 +75,7 @@ export default function WorkloadLineCard({
         <div className="sm:col-span-2">
           <label className={labelClass} htmlFor={`${baseId}-label`}>
             What is this line for?
+            {guessed("label") && <InferredTag />}
           </label>
           <input
             id={`${baseId}-label`}
@@ -84,6 +98,7 @@ export default function WorkloadLineCard({
         <div>
           <label className={labelClass} htmlFor={`${baseId}-task`}>
             Task type
+            {guessed("task") && <InferredTag />}
           </label>
           <select
             id={`${baseId}-task`}
@@ -105,6 +120,7 @@ export default function WorkloadLineCard({
         <div>
           <label className={labelClass} htmlFor={`${baseId}-quality`}>
             Quality needed
+            {guessed("quality") && <InferredTag />}
           </label>
           <select
             id={`${baseId}-quality`}
@@ -147,6 +163,7 @@ export default function WorkloadLineCard({
         <div className="sm:col-span-2 lg:col-span-3">
           <label className={labelClass} htmlFor={`${baseId}-model`}>
             Model you use today
+            {guessed("currentModelId") && <InferredTag />}
           </label>
           <select
             id={`${baseId}-model`}
@@ -166,6 +183,7 @@ export default function WorkloadLineCard({
         <div>
           <label className={labelClass} htmlFor={`${baseId}-requests`}>
             Requests per month
+            {guessed("requestsPerMonth") && <InferredTag />}
           </label>
           <input
             id={`${baseId}-requests`}
@@ -196,6 +214,7 @@ export default function WorkloadLineCard({
         <div>
           <label className={labelClass} htmlFor={`${baseId}-input`}>
             Input tokens per request
+            {guessed("inputTokensPerRequest") && <InferredTag />}
           </label>
           <input
             id={`${baseId}-input`}
@@ -226,6 +245,7 @@ export default function WorkloadLineCard({
         <div>
           <label className={labelClass} htmlFor={`${baseId}-output`}>
             Output tokens per request
+            {guessed("outputTokensPerRequest") && <InferredTag />}
           </label>
           <input
             id={`${baseId}-output`}
@@ -256,6 +276,7 @@ export default function WorkloadLineCard({
         <div>
           <label className={labelClass} htmlFor={`${baseId}-prefix`}>
             Repeated prefix (% of input)
+            {guessed("repeatedPrefixPercent") && <InferredTag />}
           </label>
           <input
             id={`${baseId}-prefix`}
@@ -287,6 +308,7 @@ export default function WorkloadLineCard({
         <div>
           <label className={labelClass} htmlFor={`${baseId}-batch`}>
             Can wait up to 24 hours (%)
+            {guessed("batchablePercent") && <InferredTag />}
           </label>
           <input
             id={`${baseId}-batch`}

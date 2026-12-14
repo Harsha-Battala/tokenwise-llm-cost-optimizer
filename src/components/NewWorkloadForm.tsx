@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { use, useRef, useState } from "react";
 import { browser } from "react-dom";
 
+import IntakeBox from "@/components/IntakeBox";
 import WorkloadLineCard from "@/components/WorkloadLineCard";
 import {
   MAX_LINES,
@@ -28,6 +29,7 @@ export default function NewWorkloadForm() {
     () => loadDraft() ?? createDraft(),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState<string | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const errorCount = Object.keys(errors).length;
@@ -40,9 +42,18 @@ export default function NewWorkloadForm() {
   function updateLine(id: string, patch: Partial<WorkloadLineDraft>) {
     commit({
       ...draft,
-      lines: draft.lines.map((line) =>
-        line.id === id ? { ...line, ...patch } : line,
-      ),
+      lines: draft.lines.map((line) => {
+        if (line.id !== id) return line;
+
+        // A field the person has now typed into is no longer a guess.
+        const remaining = line.inferred?.filter((field) => !(field in patch));
+        const next: WorkloadLineDraft = { ...line, ...patch };
+        if (remaining) {
+          if (remaining.length > 0) next.inferred = remaining;
+          else delete next.inferred;
+        }
+        return next;
+      }),
     });
 
     // A field that just changed should stop showing its old complaint.
@@ -77,6 +88,7 @@ export default function NewWorkloadForm() {
     saveDraft(next);
     setDraft(next);
     setErrors({});
+    setNotice(null);
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -116,6 +128,29 @@ export default function NewWorkloadForm() {
       className="mt-8 flex flex-col gap-5"
       noValidate
     >
+      <IntakeBox
+        onExtracted={(lines, summary) => {
+          commit({ version: 1, lines });
+          setErrors({});
+          setNotice(summary);
+        }}
+      />
+
+      {notice && (
+        <p
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+        >
+          {notice}
+        </p>
+      )}
+
+      <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-slate-400">
+        <span className="h-px flex-1 bg-slate-200" />
+        or fill it in yourself
+        <span className="h-px flex-1 bg-slate-200" />
+      </div>
+
       {errorCount > 0 && (
         <div
           role="alert"
