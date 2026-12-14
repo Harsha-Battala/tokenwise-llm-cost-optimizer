@@ -32,6 +32,8 @@ The important boundary is the one between the intake route and the engine. The m
 
 ## Data flow
 
+Either the visitor types each line, or pastes a paragraph and the intake model fills the same fields. The model's answer is validated by the same schema that guards typed input, the fields it guessed are marked in the form, and nothing reaches the engine until the form is submitted.
+
 1. A workload line arrives with a task type, requests per month, input and output tokens per request, the model used today, the repeated-prefix share, the batchable share and a quality requirement.
 2. `engine.ts` prices today's setup, then applies four stages in order: base model (downgrade or routing), caching on the chosen model, batch on the waitable share, and the Meterline discount last. The plan itself is chosen by pricing every allowed model, and each routing split, at every allowed combination of caching and batch, then keeping the cheapest. Staying on today's model is one of those candidates, so the plan can never cost more than the current bill.
 3. Each stage is priced from the stage before it, so the per-lever savings are differences between consecutive stages and add up to the total. A model can cost more per token and still win once its cache price is counted. The plan is allowed to take that option, because the lower bill is the honest answer, and the report shows a negative model bar with a note instead of clamping it to zero. If the model a user starts on is below the quality bar they set, the line says so and shows the compliant options rather than claiming the setup already meets the bar.
@@ -50,7 +52,10 @@ The intake route is the only paid call in the product, and it is bounded on ever
 - Output is capped at a small token budget, and the reply must match a JSON schema before Zod accepts it.
 - The model is a cheap Gemini tier, not a frontier model, because the job is extraction, not reasoning.
 - Per-IP rate limit of five requests per hour, so one visitor cannot loop the endpoint.
-- A daily spend counter blocks the route at about $2, well under the $5 limit. The counter is stored server-side, not in the browser.
+- A daily spend counter blocks the route before the call that would cross $2, well under the $5 limit.
+- Both counters live in Supabase, in `rate_limits` and `llm_usage`, and are read through two small SQL functions so an increment is one round trip. The brief allows Upstash or a Supabase table; Supabase wins because the same project is already needed for saved reports and leads, and a second account and second bill for two integer counters is not worth it. The trade-off is that every intake request pays one extra database round trip, which is tens of milliseconds against a multi-second model call.
+- If the store does not answer, the route refuses the call. A reader that cannot count is a reader that can run up a bill, so failing closed is the cheaper mistake.
+- At the caps, 1,000 calls of 1,500 characters and 600 output tokens cost $1.61, so the hard ceiling is arithmetic rather than a promise. A budget alert is also set on the Google project, and it is described here as an alert, not a stop: the stop is the counter.
 - A timeout turns into a clear message and the manual form, so latency never blocks the report.
 
 The engine itself has no network calls and takes microseconds, so the results page does not wait on anything.
@@ -63,7 +68,7 @@ The draft lives in localStorage, and nothing is sent anywhere until the visitor 
 
 The engine stays the same, because it is pure and stateless. What changes is around it:
 
-- Move the spending counter and rate limit to Upstash Redis so they survive cold starts and work across regions.
+- Keep the counters in Postgres but put a short-lived cache in front of the per-IP check, and partition `llm_usage` by day so the row being incremented stays hot.
 - Put report saves and email sends on a queue, so a slow email provider never slows the response.
 - Index `reports.id` and `leads.report_id`, and expire saved reports after a set period to keep the table small.
 - Cache the price table in memory at build time, since it changes weekly at most.
@@ -72,4 +77,4 @@ The engine stays the same, because it is pure and stateless. What changes is aro
 
 ## Current state
 
-The price table, the engine, the multi-line form and the results page are built and tested. Still to come: the plain-English intake route, Supabase storage, email and the share page.
+The price table, the engine, the multi-line form and the results page are built and tested. The plain-English intake is also in: a server route with a strict Zod schema on the model's output, a per-IP limit, and a daily spend counter in Supabase. Still to come: saved reports, email, and the share page.
