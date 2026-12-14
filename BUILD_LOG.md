@@ -42,6 +42,26 @@ The review drove home a testing lesson: every test passed while the plan and the
 
 **Tomorrow:** The Gemini intake route with its schema, rate limit, daily cap and two tests on rejecting bad model output, then the Supabase project and saved reports. The email step and the share page after that.
 
+## Day 4 — 2026-12-14
+
+**Hours worked:** 3
+
+**Shipped today:** The plain-English intake, end to end. A server route calls Gemini Flash-Lite with a JSON schema and a 600-token output cap, then Zod checks the answer against a stricter contract: one to eight lines, a model id that exists in the price table, integer token counts, percents from 0 to 100, and no extra keys. Every field the model guessed is listed in an `inferred` array and shown as a "guessed" tag in the form, and the tag disappears when I edit that field. If the model fails, times out, returns JSON that fails validation, or the budget is spent, the route returns one plain sentence and the manual form underneath is untouched, still holding the pasted text. The same screen is the review step: nothing is priced until the form is submitted, so the report always comes from numbers a person has seen.
+
+Abuse protection before the call, in this order: 1,500 characters, key present, five reads an hour per IP, 1,000 calls a day, and a $2 budget checked against the worst case of the next call. Both counters live in Supabase behind two SQL functions, and the route fails closed: if the counter cannot answer, it does not spend. At the caps, 1,000 calls of 1,500 characters and 600 output tokens is $1.61, which is under the $2 app cap and well under the $5 the brief sets, and that arithmetic is a test rather than a promise.
+
+Also added the engine invariant run that yesterday's review asked for. 400 generated workloads run in CI from a fixed seed and assert what must hold for any input: levers sum to the total, the plan never costs more than today, caching and batch are never negative, and a single-model plan is the first row of its own list. The full grid runs on demand, 2,754 combinations, and prints exact counts instead of the one-off 31% figure nobody could re-run: 0 worse than today, 0 plan off its own first row, 0 sum drift, 0 negative caching or batch, and 30 negative model bars, all of them the documented cache-price case with a positive total. 78 tests now, 32 of them on the engine.
+
+**Learned:** The first live extraction read "200k support tickets" as a daily figure and multiplied by 30, turning a $40 line into a $1,200 one. The prompt had said how to convert a daily rate, and the model applied that rule to a monthly count because the job was described as nightly. Telling it what a bare count means, and that a stated total beats a derived rate, fixed it on the same paragraph. The general lesson is that a prompt rule about one case is not a rule about the other: the model will reuse whatever arithmetic it has.
+
+Two Next 16 details cost time. A route segment `runtime = "nodejs"` export is rejected outright when Cache Components is on, so the route has no runtime pin at all, and `maxDuration` is allowed. And a stale dev server from the day before was still holding port 3000 with the environment it had loaded at startup, which made a working key look broken until I killed it.
+
+The rest of the afternoon went into the Supabase and Vercel setup, and one real mistake came out of it. The project URL had been pasted as `https:https://...`, so the route reached Gemini fine and then reported "the reader cannot start safely" because the counter call failed. The 503 message deliberately hides which check failed, which is right for a visitor and unhelpful for me, and the type of the Vercel variable was never the problem: a sensitive variable is still readable at runtime. Confirming the unguessable part was the cheap lesson; checking an env var's value before its settings would have saved twenty minutes.
+
+**Stuck on:** One customer conversation still to hold, the third. Nothing in the code. The route has no HTTP-level test: its parts are tested separately and the whole path was checked by hand against the live model, including the sixth request being refused and the production report rendering $28 to $11 from an extracted line.
+
+**Tomorrow:** Save reports in Supabase with an unguessable id and no email in the public row, capture leads separately, send the report link with Resend, build the share page and its OG image, and wire the price-drop signup to the same table.
+
 ## Assumptions
 
 - Meterline's committed-use discount is a flat 20% off list price, applied last.
