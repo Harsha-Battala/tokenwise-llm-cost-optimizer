@@ -9,8 +9,9 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 /**
  * Price-drop signup for the honest low-savings state.
  *
- * The address stays in this browser for now. Day 5 replaces the save with the
- * lead table and the Resend confirmation, without changing this markup.
+ * The address stays in this browser for now, and the copy says so. Day 5
+ * replaces this save with the lead table and a real Resend confirmation, and
+ * the wording goes back to promising the email at that point.
  */
 export default function PriceAlertSignup() {
   const [email, setEmail] = useState("");
@@ -43,11 +44,11 @@ export default function PriceAlertSignup() {
     return (
       <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
         <p className="text-sm font-medium text-emerald-900">
-          You are on the list for this stack.
+          Saved on this device.
         </p>
         <p className="mt-1 text-sm text-emerald-800">
-          One email when a cheaper model clears the same quality bar. No
-          newsletter.
+          Email alerts are not connected yet, and nothing was uploaded. This is
+          the address they will go to when the sender is built.
         </p>
       </div>
     );
@@ -59,7 +60,7 @@ export default function PriceAlertSignup() {
         htmlFor="price-alert-email"
         className="text-xs font-medium text-slate-600"
       >
-        Tell me when prices drop for this stack
+        Save this stack for a price alert
       </label>
       <div className="mt-2 flex flex-col gap-2 sm:flex-row">
         <input
@@ -81,7 +82,7 @@ export default function PriceAlertSignup() {
           type="submit"
           className="shrink-0 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700"
         >
-          Notify me
+          Save on this device
         </button>
       </div>
       {error && (
@@ -90,8 +91,8 @@ export default function PriceAlertSignup() {
         </p>
       )}
       <p className="mt-2 text-xs leading-relaxed text-slate-500">
-        One email per price change that affects this workload. The address is
-        only used for that.
+        Saved in this browser only for now; the email step is not built yet, so
+        nothing is sent or uploaded.
       </p>
     </form>
   );

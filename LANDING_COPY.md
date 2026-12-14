@@ -43,7 +43,7 @@ OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek and Groq, with a flagship, m
 Then most of your cost is not in this tool. TokenWise prices API list rates, and a GPU bill from vLLM or a similar runtime is a different number. If your external API spend is small, the report will say you are already efficient instead of pushing you to switch providers. Use it for the traffic you still send to an API.
 
 **Why is this free?**
-TokenWise is built by Meterline. If your savings are large enough to be worth a conversation, the report offers one. If they are small, it says so and offers a price-drop alert instead. There is no paywall and no signup wall.
+TokenWise is built by Meterline. If your savings are large enough to be worth a conversation, the report offers one. If they are small, it says so and offers to save the stack for a price alert, stored on the device until the email step is built. There is no paywall and no signup wall.
 
 ## Results page states
 
@@ -51,7 +51,7 @@ Large saving: "You could cut $X a month. That is worth a 15 minute call."
 
 Normal: "You could save $X a month, about Y% of the bill."
 
-Already efficient: "Your setup is already close to the floor. We will email you if a price drops on the models you use."
+Already efficient: "Your setup is already close to the floor. Save the stack if you want to hear when a model price drops; the email step is not connected yet."
 
 ## Form intro
 
