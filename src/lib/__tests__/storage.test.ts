@@ -43,4 +43,21 @@ describe("draft storage", () => {
 
     expect(draft?.lines).toHaveLength(MAX_LINES);
   });
+
+  it("keeps the line when the guessed-tag list is malformed", () => {
+    const line = createDraftLine();
+    const draft = readDraft(raw([{ ...line, inferred: "task" }]));
+
+    expect(draft?.lines).toHaveLength(1);
+    expect(draft?.lines[0].inferred).toBeUndefined();
+  });
+
+  it("keeps only the string tags it can read", () => {
+    const line = createDraftLine();
+    const draft = readDraft(
+      raw([{ ...line, inferred: ["task", 5, null, "quality"] }]),
+    );
+
+    expect(draft?.lines[0].inferred).toEqual(["task", "quality"]);
+  });
 });

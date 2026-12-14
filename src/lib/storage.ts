@@ -36,12 +36,25 @@ function isLine(value: unknown): value is WorkloadLineDraft {
     (field) => typeof record[field] === "string",
   );
   if (!stringsOk) return false;
-  if (record.inferred === undefined) return true;
 
-  return (
-    Array.isArray(record.inferred) &&
-    record.inferred.every((field) => typeof field === "string")
-  );
+  return true;
+}
+
+/**
+ * A bad tag list should not cost someone their line. Anything that is not a
+ * string is dropped, and an empty result means the line simply has no tags.
+ */
+function normalizeInferred(line: WorkloadLineDraft): WorkloadLineDraft {
+  const raw: unknown = line.inferred;
+  if (raw === undefined) return line;
+
+  const inferred = Array.isArray(raw)
+    ? raw.filter((field): field is string => typeof field === "string")
+    : [];
+
+  return inferred.length > 0
+    ? { ...line, inferred }
+    : { ...line, inferred: undefined };
 }
 
 /** Pure reader, so the parsing rules can be tested without a browser. */
@@ -61,7 +74,10 @@ export function readDraft(raw: string | null): WorkloadDraft | null {
   if (record.version !== 1) return null;
   if (!Array.isArray(record.lines)) return null;
 
-  const lines = record.lines.filter(isLine).slice(0, MAX_LINES);
+  const lines = record.lines
+    .filter(isLine)
+    .slice(0, MAX_LINES)
+    .map(normalizeInferred);
   if (lines.length === 0) return null;
 
   return { version: 1, lines };

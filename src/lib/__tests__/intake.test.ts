@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   DAILY_CALL_LIMIT,
   IntakeError,
+  MAX_INTAKE_CHARS,
+  MAX_OUTPUT_TOKENS,
   callCostUsd,
   dailyCapFromEnv,
   extractionSummary,
@@ -133,6 +135,16 @@ describe("intake spend limits", () => {
       worstCaseCallCostUsd() * DAILY_CALL_LIMIT,
       10,
     );
+  });
+
+  it("stays under both caps even if every character is a token", () => {
+    // The four-characters-per-token rule is a rule of thumb, so the ceiling is
+    // checked against the pessimistic case: 1,500 input tokens, not 375.
+    const pessimistic =
+      callCostUsd(MAX_INTAKE_CHARS, MAX_OUTPUT_TOKENS) * DAILY_CALL_LIMIT;
+
+    expect(pessimistic).toBeLessThan(2);
+    expect(pessimistic).toBeLessThan(5);
   });
 
   it("prices a call from the same table as the report", () => {
