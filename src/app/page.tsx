@@ -5,7 +5,7 @@ import { PRICING_CHECKED_ON } from "@/lib/pricing";
 const levers = [
   {
     title: "Right-size the model",
-    body: "See which cheaper models still clear your quality bar for each task type, backed by public benchmarks.",
+    body: "See which cheaper models still clear your quality bar, with every tier and every price traced to the provider's own model page.",
   },
   {
     title: "Find the missing levers",
@@ -56,7 +56,8 @@ export default function Home() {
           </div>
 
           <p className="text-xs text-slate-500">
-            No login, no API keys. Prices checked {PRICING_CHECKED_ON}.
+            No login, no API keys. Describe the workload in a sentence, or type
+            the numbers. Prices checked {PRICING_CHECKED_ON}.
           </p>
         </header>
 

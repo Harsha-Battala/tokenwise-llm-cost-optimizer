@@ -19,7 +19,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-The app runs at http://localhost:3000. The manual form needs no environment variables. The AI intake and the email step need the keys listed in `.env.example`.
+The app runs at http://localhost:3000. The manual form needs no environment variables. The AI intake needs a Gemini key and a Supabase project for its two counters, both listed in `.env.example`.
 
 | Command | What it does |
 | --- | --- |

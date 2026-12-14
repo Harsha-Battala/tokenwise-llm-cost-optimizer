@@ -119,4 +119,4 @@ Two smaller things from the same session:
 
 ## Cost
 
-Five live calls during development cost $0.004 in total, priced from the usage the API returned rather than an estimate. The route allows five calls an hour per IP and 1,000 a day, and refuses before the call that would take the day past $2. At the 1,500-character and 600-token caps, 1,000 calls would cost $1.61, so the caps cannot reach the $5 limit the brief sets. That arithmetic is asserted in `limits.test.ts`.
+As of the last check on 2026-12-14, seven live calls, local and on the deployed site, had cost $0.0062 in total, priced from the usage the API returned rather than an estimate. The route allows five calls an hour per IP and 1,000 a day, and refuses before the call that would take the day past $2. At the 1,500-character and 600-token caps, 1,000 calls would cost $1.61, so the caps cannot reach the $5 limit the brief sets. That arithmetic is asserted in `intake.test.ts`, including a pessimistic case that counts every character as a token.

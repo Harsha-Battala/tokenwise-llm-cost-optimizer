@@ -18,17 +18,20 @@ No logos, no invented company names, no fake quotes.
 
 ## How it works, three steps
 
-1. Describe the work. Requests per month, tokens per request, the model you use today, and how good the answer has to be.
+1. Describe the work in a sentence, or fill the form in yourself. Requests per month, tokens per request, the model you use today, and how good the answer has to be.
 2. Read the bill. A line by line cost for today's setup, with each assumption written next to the number.
 3. Pick a lever. A cheaper model that still clears your quality bar, prompt caching, batch pricing, or routing the easy requests.
 
 ## FAQ
 
 **Is my data stored?**
-Only if you ask for the report by email. The saved report keeps the workload numbers and the savings figure. It never keeps your email, your name or your company, and the public link uses a random id that cannot be guessed. Without a save request, nothing leaves the page.
+Only if you ask for the report by email. The saved report keeps the workload numbers and the savings figure. It never keeps your email, your name or your company, and the public link uses a random id that cannot be guessed. Two things do leave the page: a description you paste into the reader, which goes to Google's model API to be turned into fields, and the report numbers if you ask for the link. Typing the form by hand sends nothing.
 
 **How accurate is this?**
 The math is exact and deterministic. The inputs are estimates: tokens per request, the share of requests that can wait for a batch, and the share of input that repeats. The report shows those assumptions and lets you change them, so the number is only as good as what you type. Every price is copied from the provider's official page and the checked date is printed on the results. The report also tells you to run the recommended model on a sample of real traffic and compare quality before switching, because a cost estimate cannot promise the output stays as good.
+
+**Do I have to write a description?**
+No. The paragraph box is a shortcut for filling the form; the form is the product. The reader is a cheap model that only returns numbers, it cannot change the price list, and every value it guesses is tagged so you can check it before anything is priced. If the call fails, times out, or the daily budget is spent, the form is still there with your text in place.
 
 **Do I need to connect my OpenAI or Anthropic account?**
 No. There is no login and no API key. You type the workload and the tool prices it against public list rates. That means it shows list price savings, not your negotiated rate.

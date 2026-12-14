@@ -38,9 +38,9 @@ export function intakeEnabled(): boolean {
 
 /**
  * Calls the model and returns the raw JSON plus what the call cost, so the
- * caller can record the spend even when the JSON then fails validation.
- * Thinking is switched off: extraction is a reading task, and thinking tokens
- * are billed at the output rate.
+ * caller can record the spend even when the JSON then fails validation. No
+ * thinking budget is requested; any thinking tokens the API reports are billed
+ * at the output rate, which is why they are added in.
  */
 export async function extractWorkload(text: string): Promise<{
   raw: string;
