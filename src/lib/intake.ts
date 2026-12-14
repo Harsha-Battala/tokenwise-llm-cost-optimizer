@@ -105,6 +105,58 @@ export class IntakeError extends Error {
 }
 
 /**
+ * One place for the words a person sees when the reader cannot help. Every
+ * message ends with something they can still do, because the manual form is
+ * always underneath and always works.
+ */
+export function failureFor(code: IntakeFailureCode): { status: number; message: string } {
+  switch (code) {
+    case "empty":
+      return { status: 400, message: "Paste a description first, or fill the form in below." };
+    case "too-long":
+      return {
+        status: 413,
+        message: `That is over ${MAX_INTAKE_CHARS} characters. Trim it, or put the numbers in below.`,
+      };
+    case "rate-limited":
+      return {
+        status: 429,
+        message: "That is five reads this hour. The form below does the same job.",
+      };
+    case "cap-reached":
+      return {
+        status: 429,
+        message: "The AI reader is paused until midnight UTC because today's budget is spent. The form below still works.",
+      };
+    case "timeout":
+      return {
+        status: 504,
+        message: "The reader took too long to answer. Try once more, or use the form below.",
+      };
+    case "invalid-output":
+      return {
+        status: 502,
+        message: "The reader's answer did not pass validation, so nothing was filled in. Use the form below.",
+      };
+    case "model-error":
+      return {
+        status: 502,
+        message: "The reader is not answering right now. The form below is unaffected.",
+      };
+    case "disabled":
+      return {
+        status: 503,
+        message: "The AI reader is switched off in this deployment. Everything works without it.",
+      };
+    case "unavailable":
+      return {
+        status: 503,
+        message: "The reader cannot start safely right now, so it did not run. The form below still works.",
+      };
+  }
+}
+
+/**
  * The catalogue is in the prompt because the model has to pick an id the price
  * table knows. A name it half-remembers is not good enough.
  */
@@ -121,8 +173,8 @@ You do not estimate costs, savings, or recommendations. You only extract numbers
 
 Rules:
 - One line per distinct job in the description, at most ${MAX_LINES}. A support bot and a nightly tagging job are two lines.
-- Every number is a plain integer. Convert shorthand: 40k is 40000, 1.2m is 1200000. "Twice a day" over a month is 60 requests.
-- requestsPerMonth is per month. If they give a daily figure, multiply by 30.
+- Every number is a plain integer. Convert shorthand: 40k is 40000, 1.2m is 1200000.
+- requestsPerMonth is per month, and a bare count with no time period is already monthly. "200k tickets" and "200k tickets a month" both mean 200000. Multiply by 30 only when the text gives a daily rate ("per day", "a day", "daily"), by 7 for a weekly rate, and never multiply a figure that already says per month. If the text gives both a rate and a total, use the total.
 - inputTokensPerRequest counts everything sent on one call: system prompt, retrieved context, conversation history, and the user message.
 - outputTokensPerRequest is the reply only.
 - If the text calls a prompt long without giving a number, use 2000 input tokens. If it gives no token counts at all, use 900 input and 350 output.
