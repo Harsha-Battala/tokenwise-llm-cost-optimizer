@@ -31,7 +31,7 @@ Only if you ask for the report by email. The saved report keeps the workload num
 The math is exact and deterministic. The inputs are estimates: tokens per request, the share of requests that can wait for a batch, and the share of input that repeats. The report shows those assumptions and lets you change them, so the number is only as good as what you type. Every price is copied from the provider's official page and the checked date is printed on the results. The report also tells you to run the recommended model on a sample of real traffic and compare quality before switching, because a cost estimate cannot promise the output stays as good.
 
 **Do I have to write a description?**
-No. The paragraph box is a shortcut for filling the form; the form is the product. The reader is a cheap model that only returns numbers, it cannot change the price list, and every value it guesses is tagged so you can check it before anything is priced. If the call fails, times out, or the daily budget is spent, the form is still there with your text in place.
+No. The paragraph box is a shortcut for filling the form; the form is the product. The reader is a cheap model that only returns numbers, it cannot change the price list, and the values it reports as guesses are tagged so you can check them before anything is priced. If the call fails, times out, or the daily allowance is used up, the form is still there with your text in place.
 
 **Do I need to connect my OpenAI or Anthropic account?**
 No. There is no login and no API key. You type the workload and the tool prices it against public list rates. That means it shows list price savings, not your negotiated rate.

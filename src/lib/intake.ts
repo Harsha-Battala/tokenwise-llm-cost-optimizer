@@ -126,7 +126,7 @@ export function failureFor(code: IntakeFailureCode): { status: number; message: 
     case "cap-reached":
       return {
         status: 429,
-        message: "The AI reader is paused until midnight UTC because today's budget is spent. The form below still works.",
+        message: "The AI reader is paused until midnight UTC because today's allowance is used up. The form below still works.",
       };
     case "timeout":
       return {

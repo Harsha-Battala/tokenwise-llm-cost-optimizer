@@ -5,7 +5,7 @@ import { PRICING_CHECKED_ON } from "@/lib/pricing";
 const levers = [
   {
     title: "Right-size the model",
-    body: "See which cheaper models still clear your quality bar, with every tier and every price traced to the provider's own model page.",
+    body: "See which cheaper models still clear your quality bar, with every tier traced to the provider's docs and every price to its pricing page.",
   },
   {
     title: "Find the missing levers",
