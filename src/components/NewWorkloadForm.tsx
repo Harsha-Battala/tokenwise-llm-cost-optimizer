@@ -147,11 +147,12 @@ export default function NewWorkloadForm() {
               "Replace the lines already in the form with what the reader found?",
             )
           ) {
-            return;
+            return false;
           }
           commit({ version: 1, lines });
           setErrors({});
           setNotice(summary);
+          return true;
         }}
       />
 

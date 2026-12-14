@@ -11,7 +11,11 @@ import {
 import type { WorkloadLineDraft } from "@/lib/schema";
 
 interface Props {
-  onExtracted: (lines: WorkloadLineDraft[], summary: string) => void;
+  /**
+   * Returns false when the person declined to replace what they had, so the
+   * pasted text stays in the box and can be sent again.
+   */
+  onExtracted: (lines: WorkloadLineDraft[], summary: string) => boolean;
 }
 
 type Status = "idle" | "reading" | "failed";
@@ -54,8 +58,7 @@ export default function IntakeBox({ onExtracted }: Props) {
 
       const lines = toDraftLines({ lines: body.lines });
       setStatus("idle");
-      setText("");
-      onExtracted(lines, extractionSummary(lines));
+      if (onExtracted(lines, extractionSummary(lines))) setText("");
     } catch {
       setStatus("failed");
       setMessage(
