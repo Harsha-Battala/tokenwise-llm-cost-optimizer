@@ -32,7 +32,7 @@ The important boundary is the one between the intake route and the engine. The m
 
 ## Data flow
 
-Either the visitor types each line, or pastes a paragraph and the intake model fills the same fields. The model's answer is validated by the same schema that guards typed input, the fields it guessed are marked in the form, and nothing reaches the engine until the form is submitted.
+Either the visitor types each line, or pastes a paragraph and the intake model fills the same fields. The model's answer is validated by the same schema that guards typed input, the fields it reports as guessed are marked in the form, and nothing reaches the engine until the form is submitted.
 
 1. A workload line arrives with a task type, requests per month, input and output tokens per request, the model used today, the repeated-prefix share, the batchable share and a quality requirement.
 2. `engine.ts` prices today's setup, then applies four stages in order: base model (downgrade or routing), caching on the chosen model, batch on the waitable share, and the Meterline discount last. The plan itself is chosen by pricing every allowed model, and each routing split, at every allowed combination of caching and batch, then keeping the cheapest. Staying on today's model is one of those candidates, so the plan can never cost more than the current bill.

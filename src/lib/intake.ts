@@ -183,7 +183,7 @@ Rules:
 - task is one of chat, classification, summarization, code, rag, agentic. Pick what the job is, not what the model is called.
 - quality is frontier when a wrong answer is expensive and the work needs the best model, cheapest when the job is simple or very high volume, and strong otherwise. Use strong when the text gives no signal.
 - currentModelId must be exactly one of the ids below, choosing the closest model to the one they say they use. Never invent an id. If they name no model, use gpt-6.2-sol.
-- inferred lists the field names you guessed or defaulted rather than read, drawn from: label, task, quality, currentModelId, requestsPerMonth, inputTokensPerRequest, outputTokensPerRequest, repeatedPrefixPercent, batchablePercent. A field is only not inferred when the text states it, or it follows by arithmetic from something it states.
+- inferred lists the field names you guessed or defaulted rather than read, drawn from: label, task, quality, currentModelId, requestsPerMonth, inputTokensPerRequest, outputTokensPerRequest, repeatedPrefixPercent, batchablePercent. A field is only not inferred when the text states it, or it follows by arithmetic from something it states. Any number you took from a default above is inferred: 2000 input tokens after a prompt was called long, and 900 input with 350 output when no counts were given, are both guesses.
 
 Models you may return:
 ${modelCatalogue()}

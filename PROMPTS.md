@@ -23,7 +23,7 @@ Rules:
 - task is one of chat, classification, summarization, code, rag, agentic. Pick what the job is, not what the model is called.
 - quality is frontier when a wrong answer is expensive and the work needs the best model, cheapest when the job is simple or very high volume, and strong otherwise. Use strong when the text gives no signal.
 - currentModelId must be exactly one of the ids below, choosing the closest model to the one they say they use. Never invent an id. If they name no model, use gpt-6.2-sol.
-- inferred lists the field names you guessed or defaulted rather than read, drawn from: label, task, quality, currentModelId, requestsPerMonth, inputTokensPerRequest, outputTokensPerRequest, repeatedPrefixPercent, batchablePercent. A field is only not inferred when the text states it, or it follows by arithmetic from something it states.
+- inferred lists the field names you guessed or defaulted rather than read, drawn from: label, task, quality, currentModelId, requestsPerMonth, inputTokensPerRequest, outputTokensPerRequest, repeatedPrefixPercent, batchablePercent. A field is only not inferred when the text states it, or it follows by arithmetic from something it states. Any number you took from a default above is inferred: 2000 input tokens after a prompt was called long, and 900 input with 350 output when no counts were given, are both guesses.
 
 Models you may return:
 - gpt-6.3-astra: GPT-6.3 Astra (OpenAI, flagship)
@@ -117,6 +117,12 @@ Two smaller things from the same session:
 - The first run also returned `quality: "strong"` for the nightly tagging job, marked as inferred. That is the documented default doing its job: the text says nothing about quality, so the form shows the tag and the person decides. It would have been worse to guess "cheapest" and not say so.
 - I chose not to ask the model for a confidence score. A number between 0 and 1 from a model is not a measurement, and a per-field boolean is something a person can check at a glance.
 
+## Where the guessed tags stop
+
+The tag list is what the model reports, not a proof. On a later run the text said "each with a long fixed system prompt", the model used the 2000-token default for input tokens, and it did not list `inputTokensPerRequest` as guessed, even after the prompt named that exact case. The 900/350 defaults on the silent line were flagged correctly, so it is the hint wording it treats as a reading rather than a default.
+
+I left it there instead of adding a second pass. A second call could check the list, but that doubles the cost and still trusts a model to audit itself. A rule in code could force-tag any value that equals a default, which would wrongly tag someone who actually typed 2,000. The form asks the person to check every value, the intro says the numbers can be rough, and the report prices nothing until they submit. That is the review that matters; the tags are a hint, and the docs say so.
+
 ## Cost
 
-As of the last check on 2026-12-14, seven live calls, local and on the deployed site, had cost $0.0062 in total, priced from the usage the API returned rather than an estimate. The route allows five calls an hour per IP and 1,000 a day, and refuses before the call that would take the day past $2. At the 1,500-character and 600-token caps, 1,000 calls would cost $1.61, so the caps cannot reach the $5 limit the brief sets. That arithmetic is asserted in `intake.test.ts`, including a pessimistic case that counts every character as a token.
+As of the last check on 2026-12-14, ten live calls, local and on the deployed site, had cost $0.0089 in total, priced from the usage the API returned rather than an estimate. The route allows five calls an hour per IP and 1,000 a day, and refuses before the call that would take the day past $2. At the 1,500-character and 600-token caps, 1,000 calls would cost $1.61, so the caps cannot reach the $5 limit the brief sets. That arithmetic is asserted in `intake.test.ts`, including a pessimistic case that counts every character as a token.
