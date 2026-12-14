@@ -108,6 +108,8 @@ export interface WorkloadLineDraft {
   outputTokensPerRequest: string;
   repeatedPrefixPercent: string;
   batchablePercent: string;
+  /** Field names the intake model guessed rather than read. Cleared as you edit. */
+  inferred?: string[];
 }
 
 export interface WorkloadDraft {

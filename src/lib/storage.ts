@@ -32,7 +32,16 @@ function isLine(value: unknown): value is WorkloadLineDraft {
   if (typeof record.quality !== "string") return false;
   if (typeof record.currentModelId !== "string") return false;
 
-  return REQUIRED_STRING_FIELDS.every((field) => typeof record[field] === "string");
+  const stringsOk = REQUIRED_STRING_FIELDS.every(
+    (field) => typeof record[field] === "string",
+  );
+  if (!stringsOk) return false;
+  if (record.inferred === undefined) return true;
+
+  return (
+    Array.isArray(record.inferred) &&
+    record.inferred.every((field) => typeof field === "string")
+  );
 }
 
 /** Pure reader, so the parsing rules can be tested without a browser. */
