@@ -91,6 +91,17 @@ export default function NewWorkloadForm() {
     setNotice(null);
   }
 
+  /**
+   * True when there is something in the form worth losing. The default line is
+   * blank and single, so an untouched form can be replaced without asking.
+   */
+  function hasTypedContent(): boolean {
+    return (
+      draft.lines.length > 1 ||
+      draft.lines.some((line) => line.label.trim().length > 0)
+    );
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const parsed = workloadSchema.safeParse(draft);
@@ -130,6 +141,14 @@ export default function NewWorkloadForm() {
     >
       <IntakeBox
         onExtracted={(lines, summary) => {
+          if (
+            hasTypedContent() &&
+            !window.confirm(
+              "Replace the lines already in the form with what the reader found?",
+            )
+          ) {
+            return;
+          }
           commit({ version: 1, lines });
           setErrors({});
           setNotice(summary);
