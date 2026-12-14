@@ -48,15 +48,17 @@ Next.js App Router on Vercel. The engine is a library, so the same code runs in 
 
 The intake route is the only paid call in the product, and it is bounded on every side:
 
-- Input is capped at about 1,500 characters, which is one paragraph of workload description.
+- Input is capped at about 1,500 characters, which is one paragraph of workload description, and the HTTP body is capped at 8 KB before it is parsed. The byte count comes from the stream, not just `Content-Length`, so a missing or wrong header cannot get a large body through.
 - Output is capped at a small token budget, and the reply must match a JSON schema before Zod accepts it.
 - The model is a cheap Gemini tier, not a frontier model, because the job is extraction, not reasoning.
-- Per-IP rate limit of five requests per hour, so one visitor cannot loop the endpoint.
-- A daily spend counter blocks the route before the call that would cross $2, well under the $5 limit.
-- Both counters live in Supabase, in `rate_limits` and `llm_usage`, and are read through two small SQL functions so an increment is one round trip. The brief allows Upstash or a Supabase table; Supabase wins because the same project is already needed for saved reports and leads, and a second account and second bill for two integer counters is not worth it. The trade-off is that every intake request pays one extra database round trip, which is tens of milliseconds against a multi-second model call.
+- Per-IP rate limit of five requests per hour, so one visitor cannot loop the endpoint. The key comes from `x-vercel-forwarded-for` or `x-real-ip`, which Vercel sets itself; the raw `x-forwarded-for` is only read off Vercel, so a caller cannot pick a fresh bucket with a header.
+- A daily spend counter blocks the route before the call that would cross $2, well under the $5 limit, and the same read enforces 1,000 calls a day.
+- Both counters live in Supabase, in `rate_limits` and `llm_usage`. The per-IP bump is one SQL function call; the spend is read before the model call and incremented after it. The brief allows Upstash or a Supabase table; Supabase wins because the same project is already needed for saved reports and leads, and a second account and second bill for two integer counters is not worth it. The trade-off is one extra database round trip per intake request, which is tens of milliseconds against a multi-second model call.
 - If the store does not answer, the route refuses the call. A reader that cannot count is a reader that can run up a bill, so failing closed is the cheaper mistake.
 - At the caps, 1,000 calls of 1,500 characters and 600 output tokens cost $1.61, so the hard ceiling is arithmetic rather than a promise. A budget alert is also set on the Google project, and it is described here as an alert, not a stop: the stop is the counter.
 - A timeout turns into a clear message and the manual form, so latency never blocks the report.
+
+The spend check has a known gap: the read and the increment are separate statements, so two requests arriving in the same instant can both pass a cap that is almost full. The overshoot is bounded by the worst-case call cost, about two tenths of a cent: even a thousand simultaneous calls stay under $2, and several thousand would be needed to approach $5. The per-IP limit holds one source to five, and the counter is the thing that makes the ceiling arithmetic. A write that fails after a successful call is logged but not retried, so it undercounts the day. The correct fix is an atomic reserve-and-settle in Postgres: reserve the worst case in one statement, then settle to the actual cost, with an idempotency key for retries. That is the next change if the tool goes past a demo, and it is recorded here as a gap rather than described as solved. The database setup has its own gap: the tables and two functions were created in the dashboard, and `supabase/migrations/` starts at the hardening changes. Capturing the base definitions with `pg_get_functiondef` is the next database task, so a fresh project can be built from files instead of screenshots.
 
 The engine itself has no network calls and takes microseconds, so the results page does not wait on anything.
 
