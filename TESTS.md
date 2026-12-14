@@ -6,7 +6,7 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 
 ## Current suite
 
-90 tests across nine files: 32 engine, 13 intake, 9 intake route, 7 limits, 3 invariant, 11 schema, 9 storage, 4 formatting, 2 smoke.
+96 tests across nine files: 32 engine, 14 intake, 14 intake route, 7 limits, 3 invariant, 11 schema, 9 storage, 4 formatting, 2 smoke.
 
 One of the invariant tests is skipped by default because it walks 2,754 combinations. Run it with `$env:SWEEP="full"; npm test -- src/lib/__tests__/invariants.test.ts` (PowerShell) or `SWEEP=full npm test -- src/lib/__tests__/invariants.test.ts`.
 
@@ -54,9 +54,15 @@ One of the invariant tests is skipped by default because it walks 2,754 combinat
 | `intake.test.ts` | the reader's JSON survives a code fence | A fenced answer is parsed rather than thrown away |
 | `intake.test.ts` | the caps cannot exceed $5 a day | Worst-case spend at 1,000 calls of 1,500 characters and 600 output tokens is $1.61, and the env value is clamped at 5 |
 | `intake.test.ts` | the ceiling holds even if every character is a token | The pessimistic 1,500-input-token case still lands under the $2 app cap and the $5 limit |
+| `intake.test.ts` | the body cap leaves room for the longest description | 8 KB is more than four bytes for every one of the 1,500 characters |
 | `intake-route.test.ts` | valid output returns lines and records the cost | 200 with the extracted line, and one usage write with a positive amount |
 | `intake-route.test.ts` | invalid output is refused but still recorded | 502 `invalid-output`, and the spend is written because the tokens were already used |
 | `intake-route.test.ts` | over-long text | 413 before the counter or the model is touched |
+| `intake-route.test.ts` | an oversized body with a content-length | 413 `too-large` before any parsing, counter or model call |
+| `intake-route.test.ts` | an oversized body with no content-length | The stream is counted, so the missing header does not get past the cap |
+| `intake-route.test.ts` | malformed JSON | 400 `empty`, not a crash |
+| `intake-route.test.ts` | the platform IP header on Vercel | A forged `x-forwarded-for` cannot change the rate-limit key |
+| `intake-route.test.ts` | a forwarded-for on Vercel with no platform header | The caller's value is ignored and the key is `unknown`, not spoofable |
 | `intake-route.test.ts` | empty text | 400 and no model call |
 | `intake-route.test.ts` | the sixth read in an hour | 429 `rate-limited` and no model call |
 | `intake-route.test.ts` | the budget is spent | 429 `cap-reached` and no model call |

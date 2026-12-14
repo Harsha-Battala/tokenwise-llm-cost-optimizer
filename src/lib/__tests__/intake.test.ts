@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   DAILY_CALL_LIMIT,
   IntakeError,
+  MAX_INTAKE_BODY_BYTES,
   MAX_INTAKE_CHARS,
   MAX_OUTPUT_TOKENS,
   callCostUsd,
@@ -135,6 +136,11 @@ describe("intake spend limits", () => {
       worstCaseCallCostUsd() * DAILY_CALL_LIMIT,
       10,
     );
+  });
+
+  it("the body cap leaves room for the longest valid description", () => {
+    // Four bytes per character is the worst case for UTF-8, plus the JSON keys.
+    expect(MAX_INTAKE_BODY_BYTES).toBeGreaterThan(MAX_INTAKE_CHARS * 4);
   });
 
   it("stays under both caps even if every character is a token", () => {

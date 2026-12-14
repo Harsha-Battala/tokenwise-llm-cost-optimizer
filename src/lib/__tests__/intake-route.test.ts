@@ -59,15 +59,23 @@ const VALID = JSON.stringify({
   ],
 });
 
-function post(text: string): Promise<Response> {
+function post(text: string, extra: Record<string, string> = {}): Promise<Response> {
+  return postRaw(JSON.stringify({ text }), extra);
+}
+
+function postRaw(
+  raw: string,
+  extra: Record<string, string> = {},
+): Promise<Response> {
   return POST(
     new Request("http://localhost/api/intake", {
       method: "POST",
       headers: {
         "content-type": "application/json",
         "x-forwarded-for": "203.0.113.9",
+        ...extra,
       },
-      body: JSON.stringify({ text }),
+      body: raw,
     }),
   );
 }
@@ -78,6 +86,7 @@ async function body(response: Response) {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  delete process.env.VERCEL;
   model.enabled = true;
   store.configured = true;
   store.rate.mockResolvedValue({ allowed: true, used: 1 });
@@ -138,6 +147,58 @@ describe("POST /api/intake", () => {
 
     expect(response.status).toBe(400);
     expect(model.extract).not.toHaveBeenCalled();
+  });
+
+  it("refuses an oversized body before parsing it", async () => {
+    const raw = JSON.stringify({ text: "x".repeat(9000) });
+    const response = await postRaw(raw, {
+      "content-length": String(Buffer.byteLength(raw)),
+    });
+
+    expect(response.status).toBe(413);
+    expect((await body(response)).code).toBe("too-large");
+    expect(store.rate).not.toHaveBeenCalled();
+    expect(model.extract).not.toHaveBeenCalled();
+  });
+
+  it("refuses an oversized body with no content-length header", async () => {
+    const response = await postRaw(JSON.stringify({ text: "x".repeat(9000) }));
+
+    expect(response.status).toBe(413);
+    expect((await body(response)).code).toBe("too-large");
+    expect(model.extract).not.toHaveBeenCalled();
+  });
+
+  it("treats malformed JSON as an empty request", async () => {
+    const response = await postRaw("{not json");
+    const payload = await body(response);
+
+    expect(response.status).toBe(400);
+    expect(payload.code).toBe("empty");
+    expect(model.extract).not.toHaveBeenCalled();
+  });
+
+  it("uses the platform IP header on Vercel, not a forged forwarded-for", async () => {
+    process.env.VERCEL = "1";
+
+    await post("We run a support bot.", {
+      "x-forwarded-for": "198.51.100.9",
+      "x-vercel-forwarded-for": "203.0.113.7",
+    });
+
+    const [key] = store.rate.mock.calls[0] as [string];
+    expect(key).toBe("intake:203.0.113.7");
+  });
+
+  it("ignores a client-supplied forwarded-for on Vercel", async () => {
+    process.env.VERCEL = "1";
+
+    await post("We run a support bot.", {
+      "x-forwarded-for": "198.51.100.9",
+    });
+
+    const [key] = store.rate.mock.calls[0] as [string];
+    expect(key).toBe("intake:unknown");
   });
 
   it("stops at the sixth read in an hour without calling the model", async () => {

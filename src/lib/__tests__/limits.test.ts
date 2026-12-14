@@ -9,6 +9,7 @@ import {
 import { budgetFor, dayKey, windowStart } from "@/lib/limits";
 
 const allCodes: IntakeFailureCode[] = [
+  "too-large",
   "empty",
   "too-long",
   "rate-limited",

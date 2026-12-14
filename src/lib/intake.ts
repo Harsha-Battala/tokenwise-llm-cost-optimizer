@@ -22,6 +22,13 @@ import {
 /** The brief asks for about 1,500 characters. Longer text is refused, not truncated. */
 export const MAX_INTAKE_CHARS = 1500;
 
+/**
+ * The HTTP body, in bytes, before it is parsed. 1,500 characters can be 6,000
+ * bytes of UTF-8, and the JSON around it is small, so 8 KB is the ceiling that
+ * still lets any valid description through.
+ */
+export const MAX_INTAKE_BODY_BYTES = 8_000;
+
 /** Small output cap: two questions and eight lines fit in 600 tokens. */
 export const MAX_OUTPUT_TOKENS = 600;
 
@@ -84,6 +91,7 @@ export type Intake = z.infer<typeof intakeSchema>;
 
 /** What the route hands back. Errors carry a code the copy is chosen from. */
 export type IntakeFailureCode =
+  | "too-large"
   | "too-long"
   | "empty"
   | "rate-limited"
@@ -113,6 +121,11 @@ export function failureFor(code: IntakeFailureCode): { status: number; message: 
   switch (code) {
     case "empty":
       return { status: 400, message: "Paste a description first, or fill the form in below." };
+    case "too-large":
+      return {
+        status: 413,
+        message: "That request is too large. Paste a shorter description, or fill the form in below.",
+      };
     case "too-long":
       return {
         status: 413,
