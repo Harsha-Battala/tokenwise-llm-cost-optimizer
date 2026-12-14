@@ -122,6 +122,6 @@ The 31% figure from Day 3 came from a one-off script that is not in the reposito
 
 ## What is not covered yet
 
-The intake route is tested at its HTTP surface with the model call and both counters mocked, so the order of the checks is proven while the real Supabase round trip is not. That part was exercised by hand against the live store: thirteen paid extractions, a sixth request refused by the per-IP limit, and rows appearing in `llm_usage` and `rate_limits`.
+The intake route is tested at its HTTP surface with the model call and both counters mocked, so the order of the checks is proven while the real Supabase round trip is not. That part was exercised by hand against the live store: fourteen paid extractions, a sixth request refused by the per-IP limit, and rows appearing in `llm_usage` and `rate_limits`.
 
 There are no component tests. The form and the report are checked by hand in the browser, including the 375px layout, and the pure logic underneath them is tested directly.

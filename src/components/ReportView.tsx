@@ -191,11 +191,13 @@ export default function ReportView() {
                 : "A real saving, too small to act on."}
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-600">
-            {monthlySaving < 1
-              ? "Every lever this tool prices is already in place or close to it for the numbers you entered. The honest answer is to leave the setup alone, and watch the price table instead."
-              : savingShare < 0.05
-                ? `The levers find ${money(monthlySaving)} a month here, which is ${savingPercent}% of what you spend. That is under the 5% where changing a model earns the risk of a quality drop, so the lever left is price.`
-                : `The levers cut ${savingPercent}% of your bill, which is ${money(monthlySaving)} a month. That is under the $50 a month where a change of model earns its risk, so the lever left is price.`}
+            {monthlySaving < 0.005
+              ? "Every lever this tool prices is already in place for the numbers you entered. The honest answer is to leave the setup alone, and watch the price table instead."
+              : monthlySaving < 1
+                ? `The levers find ${money(monthlySaving)} a month here, ${savingPercent}% of this bill, but under the $1 a month where a model change earns the time it takes. The size, not the percentage, is the reason to leave it alone.`
+                : savingShare < 0.05
+                  ? `The levers find ${money(monthlySaving)} a month here, which is ${savingPercent}% of what you spend. That is under the 5% where changing a model earns the risk of a quality drop, so the lever left is price.`
+                  : `The levers cut ${savingPercent}% of your bill, which is ${money(monthlySaving)} a month. That is under the $50 a month where a change of model earns its risk, so the lever left is price.`}
           </p>
           <PriceAlertSignup />
         </section>
