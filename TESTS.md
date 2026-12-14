@@ -6,7 +6,9 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 
 ## Current suite
 
-56 tests across five files: 32 engine, 11 schema, 7 storage, 4 formatting, 2 smoke.
+78 tests across eight files: 32 engine, 12 intake, 7 limits, 3 invariant, 11 schema, 7 storage, 4 formatting, 2 smoke.
+
+One of the invariant tests is skipped by default because it walks 2,754 combinations. Run it with `$env:SWEEP="full"; npm test -- src/lib/__tests__/invariants.test.ts` (PowerShell) or `SWEEP=full npm test -- src/lib/__tests__/invariants.test.ts`.
 
 | File | Test | What it proves |
 | --- | --- | --- |
@@ -44,6 +46,17 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 | `engine.test.ts` | stacking where it is documented | An Anthropic line with a full repeated prefix and full batchable share books both levers |
 | `engine.test.ts` | a current model below the bar is flagged | A frontier line on Ministral is kept to avoid a much larger bill, with a note that it does not meet the requirement |
 | `engine.test.ts` | a dearer model can win after caching | The model bar goes negative and the notes explain why, while the lever sum stays exact |
+| `invariants.test.ts` | 400 generated workloads | Over a fixed seed: levers sum to the total, the plan never costs more than today, caching and batch are never negative, and a single-model plan is the first row of its own list |
+| `invariants.test.ts` | the same seed gives the same report | Two runs over the same generated line produce the same cost and model, so a failure can be reproduced |
+| `invariants.test.ts` | the full grid (skipped by default) | 2,754 combinations report exact counts instead of a percentage |
+| `intake.test.ts` | valid model output is accepted | A two-line extraction becomes draft lines, numbers become strings for the form, and the guessed field is kept |
+| `intake.test.ts` | invalid model output is rejected | An invented model id, a percent above 100, fractional requests, tokens sent as a string and an extra key each fail, and the model id check is named in the message |
+| `intake.test.ts` | the reader's JSON survives a code fence | A fenced answer is parsed rather than thrown away |
+| `intake.test.ts` | the caps cannot exceed $5 a day | Worst-case spend at 1,000 calls of 1,500 characters and 600 output tokens is $1.61, and the env value is clamped at 5 |
+| `limits.test.ts` | the budget blocks before the crossing call | A day at $1.99 of a $2 cap refuses the call rather than spending past it |
+| `limits.test.ts` | the call count is its own ceiling | 1,000 calls stop the day even with money left |
+| `limits.test.ts` | UTC day and hour keys | The reset is midnight UTC, not local midnight, and the hour window is floored |
+| `limits.test.ts` | every failure has a next step | Each code returns a status and a sentence that points at the manual form |
 | `schema.test.ts` | coercion and a valid line | String inputs from the form become numbers, and the default model survives |
 | `schema.test.ts` | a line needs a name | Whitespace does not count as a label |
 | `schema.test.ts` | zero requests rejected | An empty workload cannot be priced as zero |
@@ -75,6 +88,22 @@ The engine prices the same workload four times, once per stage: today's setup, a
 
 The test also asserts that total savings never exceed the current bill and that every lever is zero or positive on that mixed workload. A negative bar is still possible in one honest case: a model that costs more per token at list price but wins after its cache price is counted. When that happens the report says so in a note and the bar goes below zero, because hiding it would break the sum. The double-count test runs on a workload where that case does not occur; a separate test covers it and checks the sum there too.
 
+## The generated sweep
+
+`invariants.test.ts` runs the same rules two ways. The default run generates 400 workloads from a fixed seed, so the shapes are varied but the run is reproducible and fast enough for every push. The skipped run walks the whole grid: six tasks, three quality bars, 17 models, three prefix shares and three batch shares, which is 2,754 combinations.
+
+The grid was run on 2026-12-14 and printed:
+
+```
+{"combos":2754,"worseThanToday":0,"planOffFirstOption":0,"sumDrift":0,"negativeBatchOrCache":0,"negativeModel":30}
+```
+
+Zero cases where the plan cost more than today, zero where a single-model plan was not the first row of its own list, zero sum drift and zero negative caching or batch bars. The 30 negative model bars are the documented case where a cache price makes a dearer model cheaper overall; every one of them still has a positive total and the note that explains it.
+
+The 31% figure from Day 3 came from a one-off script that is not in the repository, so it cannot be re-run. This test replaces it: the command is in the header, the dimensions are in the code, and the numbers above are what it printed.
+
 ## What is not covered yet
 
-There are no component tests. The form and the report are checked by hand in the browser, including the 375px layout, and the pure logic underneath them is tested directly. Browser-level tests are worth adding after the intake route lands, when there is a server path that can fail as well.
+The intake route has no HTTP-level test. Its pieces are tested separately (the schema, the parser, the budget arithmetic, the copy), and the whole path was exercised by hand against the live model: five real extractions, a sixth request refused by the per-IP limit, and the UI showing both the filled fields and the refusal message with the manual form intact.
+
+There are no component tests. The form and the report are checked by hand in the browser, including the 375px layout, and the pure logic underneath them is tested directly.
