@@ -6,7 +6,7 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 
 ## Current suite
 
-81 tests across eight files: 32 engine, 13 intake, 7 limits, 3 invariant, 11 schema, 9 storage, 4 formatting, 2 smoke.
+90 tests across nine files: 32 engine, 13 intake, 9 intake route, 7 limits, 3 invariant, 11 schema, 9 storage, 4 formatting, 2 smoke.
 
 One of the invariant tests is skipped by default because it walks 2,754 combinations. Run it with `$env:SWEEP="full"; npm test -- src/lib/__tests__/invariants.test.ts` (PowerShell) or `SWEEP=full npm test -- src/lib/__tests__/invariants.test.ts`.
 
@@ -54,6 +54,15 @@ One of the invariant tests is skipped by default because it walks 2,754 combinat
 | `intake.test.ts` | the reader's JSON survives a code fence | A fenced answer is parsed rather than thrown away |
 | `intake.test.ts` | the caps cannot exceed $5 a day | Worst-case spend at 1,000 calls of 1,500 characters and 600 output tokens is $1.61, and the env value is clamped at 5 |
 | `intake.test.ts` | the ceiling holds even if every character is a token | The pessimistic 1,500-input-token case still lands under the $2 app cap and the $5 limit |
+| `intake-route.test.ts` | valid output returns lines and records the cost | 200 with the extracted line, and one usage write with a positive amount |
+| `intake-route.test.ts` | invalid output is refused but still recorded | 502 `invalid-output`, and the spend is written because the tokens were already used |
+| `intake-route.test.ts` | over-long text | 413 before the counter or the model is touched |
+| `intake-route.test.ts` | empty text | 400 and no model call |
+| `intake-route.test.ts` | the sixth read in an hour | 429 `rate-limited` and no model call |
+| `intake-route.test.ts` | the budget is spent | 429 `cap-reached` and no model call |
+| `intake-route.test.ts` | the reader is switched off | 503 `disabled` without touching the counters |
+| `intake-route.test.ts` | the counters are not configured | 503 `unavailable` and no model call |
+| `intake-route.test.ts` | the counter throws | 503 `unavailable` and no model call |
 | `limits.test.ts` | the budget blocks before the crossing call | A day at $1.99 of a $2 cap refuses the call rather than spending past it |
 | `limits.test.ts` | the call count is its own ceiling | 1,000 calls stop the day even with money left |
 | `limits.test.ts` | UTC day and hour keys | The reset is midnight UTC, not local midnight, and the hour window is floored |
@@ -107,6 +116,6 @@ The 31% figure from Day 3 came from a one-off script that is not in the reposito
 
 ## What is not covered yet
 
-The intake route has no HTTP-level test. Its pieces are tested separately (the schema, the parser, the budget arithmetic, the copy), and the whole path was exercised by hand against the live model: five real extractions, a sixth request refused by the per-IP limit, and the UI showing both the filled fields and the refusal message with the manual form intact.
+The intake route is tested at its HTTP surface with the model call and both counters mocked, so the order of the checks is proven while the real Supabase round trip is not. That part was exercised by hand against the live store: ten paid extractions, a sixth request refused by the per-IP limit, and rows appearing in `llm_usage` and `rate_limits`.
 
 There are no component tests. The form and the report are checked by hand in the browser, including the 375px layout, and the pure logic underneath them is tested directly.
