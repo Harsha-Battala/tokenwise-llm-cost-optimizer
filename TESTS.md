@@ -6,7 +6,7 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 
 ## Current suite
 
-78 tests across eight files: 32 engine, 12 intake, 7 limits, 3 invariant, 11 schema, 7 storage, 4 formatting, 2 smoke.
+81 tests across eight files: 32 engine, 13 intake, 7 limits, 3 invariant, 11 schema, 9 storage, 4 formatting, 2 smoke.
 
 One of the invariant tests is skipped by default because it walks 2,754 combinations. Run it with `$env:SWEEP="full"; npm test -- src/lib/__tests__/invariants.test.ts` (PowerShell) or `SWEEP=full npm test -- src/lib/__tests__/invariants.test.ts`.
 
@@ -53,6 +53,7 @@ One of the invariant tests is skipped by default because it walks 2,754 combinat
 | `intake.test.ts` | invalid model output is rejected | An invented model id, a percent above 100, fractional requests, tokens sent as a string and an extra key each fail, and the model id check is named in the message |
 | `intake.test.ts` | the reader's JSON survives a code fence | A fenced answer is parsed rather than thrown away |
 | `intake.test.ts` | the caps cannot exceed $5 a day | Worst-case spend at 1,000 calls of 1,500 characters and 600 output tokens is $1.61, and the env value is clamped at 5 |
+| `intake.test.ts` | the ceiling holds even if every character is a token | The pessimistic 1,500-input-token case still lands under the $2 app cap and the $5 limit |
 | `limits.test.ts` | the budget blocks before the crossing call | A day at $1.99 of a $2 cap refuses the call rather than spending past it |
 | `limits.test.ts` | the call count is its own ceiling | 1,000 calls stop the day even with money left |
 | `limits.test.ts` | UTC day and hour keys | The reset is midnight UTC, not local midnight, and the hour window is floored |
@@ -75,6 +76,8 @@ One of the invariant tests is skipped by default because it walks 2,754 combinat
 | `storage.test.ts` | no usable line | A line that fails the shape check is dropped |
 | `storage.test.ts` | half-filled draft survives | A reload does not lose typing in a field that is still empty |
 | `storage.test.ts` | extra lines are dropped | A draft with too many lines keeps the first eight instead of failing |
+| `storage.test.ts` | a bad guessed-tag list keeps the line | A tag field that is not an array loses its tags, not the whole line |
+| `storage.test.ts` | only string tags survive | Numbers and nulls are dropped from `inferred` and the real tags stay |
 | `format.test.ts` | cents below ten dollars | Small amounts keep two decimals and large ones drop to whole dollars |
 | `format.test.ts` | broken numbers | NaN and Infinity render as $0 |
 | `format.test.ts` | share of a total | A zero total returns 0% instead of NaN |
