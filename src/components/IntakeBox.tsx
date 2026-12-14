@@ -130,8 +130,8 @@ export default function IntakeBox({ onExtracted }: Props) {
       <p className="mt-3 text-xs leading-relaxed text-slate-500">
         The reader is a cheap model and it never calculates savings. Your
         description is sent to Google&apos;s Gemini API to be read, and TokenWise
-        does not keep it. If the call fails, times out, or the daily budget is
-        spent, the form below still works.
+        does not keep it. If the call fails, times out, or the daily allowance is
+        used up, the form below still works.
       </p>
     </section>
   );
