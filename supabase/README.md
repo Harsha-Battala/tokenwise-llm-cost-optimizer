@@ -13,4 +13,12 @@ It was applied in the SQL editor on 2026-12-14. Afterwards the two counters list
 
 A fresh project now needs both files in order, base then hardening, and no manual dashboard step apart from creating the project itself.
 
-The base file is a copy of what ran in the editable tab, not a fresh `pg_dump`, so it is the schema as written rather than as Postgres normalised it. That is enough to rebuild the two tables and two functions; the hardening file adds the privileges and path that the first script left implicit.
+## Saved reports and leads
+
+`migrations/20261215120000_reports_and_leads.sql` adds the two tables behind the share link.
+
+- `reports(id, payload, created_at)` holds the workload lines as JSON under a random 22-character id. The id is generated in the route, and nothing personal is in the row.
+- `leads(id, email, kind, report_id, created_at)` holds an address and what it asked for, either a report link or a price alert. It points at a report; the report never points back, so publishing a link cannot publish an address.
+- Both tables are revoked from `public`, `anon` and `authenticated`, and granted to `service_role` only. The share page reads on the server.
+
+The base file is a copy of what ran in the editable tab, not a fresh `pg_dump`, so it is the schema as written rather than as Postgres normalised it. The hardening file adds the privileges and path the first script left implicit.

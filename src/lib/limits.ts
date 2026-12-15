@@ -9,8 +9,7 @@
  */
 
 import { DAILY_CALL_LIMIT } from "./intake";
-
-const TIMEOUT_MS = 4000;
+import { SupabaseError, supabase, supabaseConfigured } from "./supabase";
 
 export class LimitsError extends Error {
   constructor(message: string) {
@@ -19,15 +18,8 @@ export class LimitsError extends Error {
   }
 }
 
-function config(): { url: string; key: string } | null {
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return { url: url.replace(/\/$/, ""), key };
-}
-
 export function limitsConfigured(): boolean {
-  return config() !== null;
+  return supabaseConfigured();
 }
 
 /** Midnight UTC, the reset point the copy promises. */
@@ -43,28 +35,12 @@ export function windowStart(now: Date = new Date()): string {
 }
 
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
-  const settings = config();
-  if (!settings) throw new LimitsError("Supabase is not configured.");
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
   try {
-    return await fetch(`${settings.url}${path}`, {
-      ...init,
-      headers: {
-        apikey: settings.key,
-        Authorization: `Bearer ${settings.key}`,
-        "Content-Type": "application/json",
-        ...(init.headers ?? {}),
-      },
-      signal: controller.signal,
-      cache: "no-store",
-    });
-  } catch {
-    throw new LimitsError("The counter did not answer.");
-  } finally {
-    clearTimeout(timer);
+    return await supabase(path, init);
+  } catch (error) {
+    throw new LimitsError(
+      error instanceof SupabaseError ? error.message : "The counter did not answer.",
+    );
   }
 }
 
