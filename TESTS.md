@@ -136,6 +136,6 @@ The 31% figure from Day 3 came from a one-off script that is not in the reposito
 
 The intake route is tested at its HTTP surface with the model call and both counters mocked, so the order of the checks is proven while the real Supabase round trip is not. That part was exercised by hand against the live store: fifteen paid extractions, a sixth request refused by the per-IP limit, and rows appearing in `llm_usage` and `rate_limits`.
 
-The save and lead routes are tested the same way, with the store, the counters and the send mocked. The real round trip was checked by hand on 2026-12-15: a saved report opened from its link with the same numbers, an unknown id returning 404, the Open Graph image rendering as PNG, a lead row landing in the table, and Resend refusing an address it had not verified. The send to a real inbox is checked separately on the deployment.
+The save and lead routes are tested the same way, with the store, the counters and the send mocked. The real round trip was checked by hand on 2026-12-15: a saved report opened from its link with the same numbers, an unknown id rendering the not-found page, the Open Graph image rendering as PNG, a lead row landing in the table, and Resend refusing an address it had not verified. The send to a real inbox is checked separately on the deployment.
 
 There are no component tests. The form and the report are checked by hand in the browser, including the 375px layout, and the pure logic underneath them is tested directly.

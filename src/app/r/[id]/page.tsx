@@ -14,8 +14,12 @@ export const metadata: Metadata = {
 
 /**
  * A shared report is read per request, from an id the build cannot know. Cache
- * Components wants routes to prerender an instant shell; this one is deferred to
- * request time instead, because its only job is the fetch.
+ * Components wants every route to prerender an instant shell; this one is
+ * deferred to request time instead, because its only job is the fetch.
+ *
+ * The not-found page below is what an unknown id renders. The status stays 200
+ * because the shell is already streaming by the time the id is known; the page
+ * says not found and is marked noindex, which is the honest part a reader sees.
  */
 export const instant = false;
 
