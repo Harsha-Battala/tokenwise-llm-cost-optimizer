@@ -1,6 +1,6 @@
 # Customer Conversations
 
-Three real conversations with people who pay for LLM APIs, written up from my own notes the same day. 150 to 300 words each.
+Three real conversations with people who pay for LLM services, written up from my own notes the same day. A few hundred words each.
 
 These are notes from my own conversations, written up the same day. Nothing here is invented.
 
@@ -60,17 +60,23 @@ The results page now says the saving is an estimate until it is tested, and tell
 
 ## Conversation 3
 
-- Name or initials:
-- Role:
-- Company stage:
-- Approximate monthly LLM spend:
+- Name: Davi José Araújo, named in full.
+- Role: Software and AI architect working with three consulting companies; builds AI agents in production for Java teams with Spring AI, MCP and Spring Boot.
+- Company stage: Consulting across three companies.
+- Monthly LLM spend: About $300 a month in Claude subscriptions: two of the three companies provide a $100 Claude subscription each, and he pays $100 a month himself for the third. He uses Claude through subscriptions rather than direct API calls.
+- How we spoke: LinkedIn text, 2026-12-15, between 8:42 and 9:54 PM.
 
 Direct quotes:
 
-1.
-2.
-3.
+1. "I use Fable 5.2 for planning, Opus 5.5 for code development, and Sonnet 5.5 for regression and end-to-end testing."
+2. "Across the three companies I work with, my Claude Code usage totaled approximately 5.095 billion tokens over 30 days" (2.21 billion, 1.335 billion and 1.55 billion by company). "Over the last 30 days, I made approximately 26,300 model requests, mostly using Claude Opus 5.5, with occasional use of Fable 5.2, Sonnet 5.5, Opus 4.8, and Haiku 5.5."
+3. "Claude Code uses prompt caching: around 98% of the token volume consisted of cache reads. I'm not sure about batch pricing, since I use Claude through subscriptions rather than direct API calls."
+4. "I'd want to see a trial using my actual development tasks, with a clear comparison of costs, output quality, and performance. And I'd need to understand how the tool would reduce my actual monthly spending, not just token usage."
 
-The most surprising thing they said:
+The most surprising thing he said:
+
+He does not pay per token. Three flat $100 Claude subscriptions cover 5.095 billion Claude Code tokens in 30 days, about 26,300 requests mostly on Opus 5.5, with roughly 98% of the token volume as cache reads. Two subscriptions come from clients and one from his own pocket. He tested open models, ChatGPT and Gemini last year; time is what keeps him on Claude. For a 60% claim he wants a trial on his own development tasks comparing cost, output quality and performance, plus a clear answer on how token savings reduce his actual monthly bill, not just his token count.
 
 What it changed in the product:
+
+It drew a scope line in the FAQ: TokenWise prices per-token API list rates and does not price flat subscription plans such as Claude Code, so his $300 subscription bill is outside the calculator. It also backed the results-page rule that a saving is an estimate until tested on real traffic. His criteria set the bar for any later trial: the customer's own tasks, cost, output quality and performance side by side, and a clear path from token savings to a lower monthly bill.

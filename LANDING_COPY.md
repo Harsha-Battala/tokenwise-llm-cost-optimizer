@@ -36,6 +36,9 @@ No. The paragraph box is a shortcut for filling the form; the form is the produc
 **Do I need to connect my OpenAI or Anthropic account?**
 No. There is no login and no API key. You type the workload and the tool prices it against public list rates. That means it shows list price savings, not your negotiated rate.
 
+**What if I pay for a subscription plan such as Claude Code or ChatGPT Plus?**
+TokenWise prices per-token API list rates from the workload you type. It cannot audit or price a flat monthly subscription, so it will not tell you whether your plan is cheaper than API billing. Use it for work you pay for by usage, or to see the API-equivalent cost of a workload.
+
 **Which providers and models are supported?**
 OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek and Groq, with a flagship, mid and small model where the provider offers all three. Prices are checked weekly and the date is shown on every report.
 
