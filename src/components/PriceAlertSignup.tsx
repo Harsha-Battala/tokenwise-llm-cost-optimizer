@@ -51,8 +51,8 @@ export default function PriceAlertSignup() {
       <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
         <p className="text-sm font-medium text-emerald-900">You are on the list.</p>
         <p className="mt-1 text-sm text-emerald-800">
-          A confirmation is on its way. One email if a price for this kind of
-          workload drops, and only about that.
+          A confirmation is on its way. One email if a model you could use gets
+          cheaper, and only about that.
         </p>
       </div>
     );

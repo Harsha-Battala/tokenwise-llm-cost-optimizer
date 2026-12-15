@@ -67,7 +67,7 @@ export function priceAlertEmail(): MailBody {
     text: [
       "You are on the list.",
       "",
-      "I will write once if a model you could use gets cheaper, and only about the workload you saved.",
+      "I will write once if a model you could use gets cheaper, and only about that.",
       "No newsletter, and one email closes it.",
       "",
       "TokenWise by Meterline",
@@ -75,7 +75,7 @@ export function priceAlertEmail(): MailBody {
     html: [
       '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.6;color:#0f172a">',
       "<p>You are on the list.</p>",
-      "<p>I will write once if a model you could use gets cheaper, and only about the workload you saved. No newsletter, and one email closes it.</p>",
+      "<p>I will write once if a model you could use gets cheaper, and only about that. No newsletter, and one email closes it.</p>",
       '<p style="color:#64748b;font-size:13px">TokenWise by Meterline</p>',
       "</div>",
     ].join(""),
