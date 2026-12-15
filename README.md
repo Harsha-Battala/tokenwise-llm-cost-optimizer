@@ -11,6 +11,18 @@ It is built for engineers and founders who pay for LLM APIs and have not revisit
 - Repo: https://github.com/Harsha-Battala/tokenwise-llm-cost-optimizer
 - Deployed: https://tokenwise-llm.vercel.app
 
+## What it looks like
+
+Four screens from the deployed site at desktop width: the landing page, the form, a priced workload, and the same report opened from a share link. The last two show the same numbers because they render the same component from the same workload.
+
+![The landing page](docs/screenshots/home.png)
+
+![The workload form, with the plain-English box above it](docs/screenshots/form.png)
+
+![A two-line workload, priced](docs/screenshots/results.png)
+
+![The same report opened from its share link](docs/screenshots/shared-report.png)
+
 ## Quick start
 
 ```bash
@@ -34,7 +46,6 @@ The app runs at http://localhost:3000. The manual form needs no environment vari
 1. `src/lib/pricing.ts` holds 17 models from six providers, with input, output, cache and batch prices, a source URL and a checked date for each one.
 2. `src/lib/engine.ts` prices every allowed plan, including staying on today's model, at each allowed mix of caching and batch, and keeps the cheapest. It then reports the saving in four stages: base model, caching, batch, then the Meterline discount. The per-lever savings are differences between consecutive stages, so they add up to the total.
 3. The results page reports a per-line breakdown and one of three honest verdicts: already efficient, normal, or worth a conversation.
-
 4. A report can be saved under a random 22-character id and opened at `/r/<id>`. The row holds the workload and nothing personal; the page recomputes the costs with the current table, so a link cannot drift from the live tool. The link can also be emailed, and both the report form and the price alert write one address to a separate `leads` table.
 
 No model is used for the cost math, the tier decisions or the recommendations. The only model call in the product is the optional plain-English intake, and if it fails the manual form still works.
