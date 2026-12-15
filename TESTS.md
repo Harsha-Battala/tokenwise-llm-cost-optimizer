@@ -6,7 +6,7 @@ Run everything with `npm test`. Run one file with `npm test -- src/lib/__tests__
 
 ## Current suite
 
-96 tests across nine files: 32 engine, 14 intake, 14 intake route, 7 limits, 3 invariant, 11 schema, 9 storage, 4 formatting, 2 smoke.
+131 tests across fourteen files: 32 engine, 14 intake, 14 intake route, 8 report route, 11 lead route, 8 reports, 4 leads, 4 mail, 7 limits, 3 invariant, 11 schema, 9 storage, 4 formatting, 2 smoke.
 
 One of the invariant tests is skipped by default because it walks 2,754 combinations. Run it with `$env:SWEEP="full"; npm test -- src/lib/__tests__/invariants.test.ts` (PowerShell) or `SWEEP=full npm test -- src/lib/__tests__/invariants.test.ts`.
 
@@ -49,6 +49,18 @@ One of the invariant tests is skipped by default because it walks 2,754 combinat
 | `invariants.test.ts` | 400 generated workloads | Over a fixed seed: levers sum to the total, the plan never costs more than today, caching and batch are never negative, and a single-model plan is the first row of its own list |
 | `invariants.test.ts` | the same seed gives the same report | Two runs over the same generated line produce the same cost and model, so a failure can be reproduced |
 | `invariants.test.ts` | the full grid (skipped by default) | 2,754 combinations report exact counts instead of a percentage |
+| `reports.test.ts` | a report id is 22 URL-safe characters | 128 bits fit in 22 base64url characters, and the pattern accepts only that shape |
+| `reports.test.ts` | 500 ids are all different | The random source does not repeat across a realistic day of saves |
+| `reports.test.ts` | a stored payload is checked on read | An unknown version, an empty line list or an invented model id is refused |
+| `report-route.test.ts` | a valid workload is saved | 200 with the id, and the save is called once |
+| `report-route.test.ts` | a bad body, malformed JSON or 20 KB | 400 or 413 before the counter or the store is touched |
+| `report-route.test.ts` | hourly and daily caps | 429 without a save on either counter |
+| `lead-route.test.ts` | a price alert | The address is lower-cased, stored with no report, and a confirmation is sent |
+| `lead-route.test.ts` | a report request | The send contains the link to `/r/<id>` |
+| `lead-route.test.ts` | a report that no longer exists | 400, not a silent success |
+| `lead-route.test.ts` | a failed send | 502 with `saved: true`, so the address is not lost |
+| `leads.test.ts` | email normalisation | Trims, lower-cases, and refuses shapes that are not addresses |
+| `mail.test.ts` | both bodies | The report mail carries the link and nothing else; the alert mail has no link |
 | `intake.test.ts` | valid model output is accepted | A two-line extraction becomes draft lines, numbers become strings for the form, and the guessed field is kept |
 | `intake.test.ts` | invalid model output is rejected | An invented model id, a percent above 100, fractional requests, tokens sent as a string and an extra key each fail, and the model id check is named in the message |
 | `intake.test.ts` | the reader's JSON survives a code fence | A fenced answer is parsed rather than thrown away |
@@ -123,5 +135,7 @@ The 31% figure from Day 3 came from a one-off script that is not in the reposito
 ## What is not covered yet
 
 The intake route is tested at its HTTP surface with the model call and both counters mocked, so the order of the checks is proven while the real Supabase round trip is not. That part was exercised by hand against the live store: fifteen paid extractions, a sixth request refused by the per-IP limit, and rows appearing in `llm_usage` and `rate_limits`.
+
+The save and lead routes are tested the same way, with the store, the counters and the send mocked. The real round trip was checked by hand on 2026-12-15: a saved report opened from its link with the same numbers, an unknown id returning 404, the Open Graph image rendering as PNG, a lead row landing in the table, and Resend refusing an address it had not verified. The send to a real inbox is checked separately on the deployment.
 
 There are no component tests. The form and the report are checked by hand in the browser, including the 375px layout, and the pure logic underneath them is tested directly.

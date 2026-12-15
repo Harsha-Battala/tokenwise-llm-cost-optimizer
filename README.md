@@ -35,6 +35,8 @@ The app runs at http://localhost:3000. The manual form needs no environment vari
 2. `src/lib/engine.ts` prices every allowed plan, including staying on today's model, at each allowed mix of caching and batch, and keeps the cheapest. It then reports the saving in four stages: base model, caching, batch, then the Meterline discount. The per-lever savings are differences between consecutive stages, so they add up to the total.
 3. The results page reports a per-line breakdown and one of three honest verdicts: already efficient, normal, or worth a conversation.
 
+4. A report can be saved under a random 22-character id and opened at `/r/<id>`. The row holds the workload and nothing personal; the page recomputes the costs with the current table, so a link cannot drift from the live tool. The link can also be emailed, and both the report form and the price alert write one address to a separate `leads` table.
+
 No model is used for the cost math, the tier decisions or the recommendations. The only model call in the product is the optional plain-English intake, and if it fails the manual form still works.
 
 ## Deploy

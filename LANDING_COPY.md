@@ -25,7 +25,7 @@ No logos, no invented company names, no fake quotes.
 ## FAQ
 
 **Is my data stored?**
-Only if you ask for the report by email. The saved report keeps the workload numbers and the savings figure. It never keeps your email, your name or your company, and the public link uses a random id that cannot be guessed. Two things do leave the page: a description you paste into the reader, which goes to Google's model API to be turned into fields, and the report numbers if you ask for the link. Typing the form by hand sends nothing.
+Only if you ask for the report by email. The saved report keeps the workload numbers and the savings figure. It never keeps your email, your name or your company, and the public link uses a random id that cannot be guessed. The email address goes to a separate lead row, never into the report. Two things do leave the page: a description you paste into the reader, which goes to Google's model API to be turned into fields, and the report numbers if you ask for the link. You can save and share a link without giving an address at all. Typing the form by hand sends nothing.
 
 **How accurate is this?**
 The math is exact and deterministic. The inputs are estimates: tokens per request, the share of requests that can wait for a batch, and the share of input that repeats. The report shows those assumptions and lets you change them, so the number is only as good as what you type. Every price is copied from the provider's official page and the checked date is printed on the results. The report also tells you to run the recommended model on a sample of real traffic and compare quality before switching, because a cost estimate cannot promise the output stays as good.
@@ -43,7 +43,7 @@ OpenAI, Anthropic, Google Gemini, Mistral, DeepSeek and Groq, with a flagship, m
 Then most of your cost is not in this tool. TokenWise prices API list rates, and a GPU bill from vLLM or a similar runtime is a different number. If your external API spend is small, the report will say you are already efficient instead of pushing you to switch providers. Use it for the traffic you still send to an API.
 
 **Why is this free?**
-TokenWise is built by Meterline. If your savings are large enough to be worth a conversation, the report offers one. If they are small, it says so and offers to save the stack for a price alert, stored on the device until the email step is built. There is no paywall and no signup wall.
+TokenWise is built by Meterline. If your savings are large enough to be worth a conversation, the report offers one. If they are small, it says so and offers to save the stack for a price alert, with one confirmation email and one note if a price actually changes. There is no paywall and no signup wall, and a share link never needs an address.
 
 ## Results page states
 
@@ -51,7 +51,7 @@ Large saving: "You could cut $X a month. That is worth a 15 minute call."
 
 Normal: "You could save $X a month, about Y% of the bill."
 
-Already efficient: "Your setup is already close to the floor. Save the stack if you want to hear when a model price drops; the email step is not connected yet."
+Already efficient: "Your setup is already close to the floor. Save the stack and I will write once if a model price drops."
 
 ## Form intro
 
