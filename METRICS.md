@@ -27,6 +27,8 @@ Five events, no personal data:
 
 The savings band is enough to answer every question above without storing a company's spend next to their email.
 
+One of those five is real today and four are not. A saved report is a row in `reports`, so every share is counted without a script, and an address submitted on a report is a `leads` row carrying that report id. The page-level events need a script and a privacy line before they go on, and the tool runs none, so a workload that is priced and never saved leaves no trace. That is deliberate for this build: the two numbers that matter most, shares and addresses, are already in the database.
+
 ## What would change my mind
 
 - After 500 reports, fewer than 10% show more than $1,000 a month. That means the engine is finding small change, and the product is aimed at the wrong size of team.
