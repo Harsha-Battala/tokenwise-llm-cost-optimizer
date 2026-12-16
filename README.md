@@ -11,6 +11,12 @@ It is built for engineers and founders who pay for LLM APIs and have not revisit
 - Repo: https://github.com/Harsha-Battala/tokenwise-llm-cost-optimizer
 - Deployed: https://tokenwise-llm.vercel.app
 
+## Demo
+
+A 2:19 walkthrough of the deployed site: plain-English intake, a two-line workload, the priced result, a shared report, its preview image and the price-alert signup.
+
+[Watch the TokenWise demo](https://drive.google.com/file/d/1qAqg3pRVQcOaFpPBL5kMObNenlYhSm-q/view?usp=sharing)
+
 ## What it looks like
 
 Four screens from the deployed site at desktop width: the landing page, the form, a priced workload, and the same report opened from a share link. The last two show the same numbers because they render the same component from the same workload.

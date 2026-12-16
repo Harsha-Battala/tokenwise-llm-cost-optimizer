@@ -86,6 +86,20 @@ The report id test caught its own assumption: 16 bytes base64url-encoded is 22 c
 
 **Tomorrow:** Write RETRO.md from the six days, edit the demo video from the raw recording (voiceover and script over the real walkthrough, keeping the video out of the repo), run one final mobile Lighthouse check on the deployed site, check every instant-rejection item including the six BUILD_LOG days and test counts, and submit by 22:00.
 
+## Day 6 — 2026-12-16
+
+**Hours worked:** 5
+
+**Shipped today:** Finished the demo and closed out the submission. The uploaded walkthrough is 2:19 on Google Drive and linked from the README under Demo. Replaced the spoken "313" with the recorded "319 today, 37 optimised, 3,386 a year" take, trimmed its pauses and sped it 1.154x with pitch preserved so it fits the same window, matched its level to the lines either side, and normalised the full track from -23.3 LUFS to -16.3 LUFS with true peak -1.2 dBFS. My audio fix copied the video stream without re-encoding it, and the duplicate "86 a year" tail was trimmed in the final 2:19 cut on Drive. Wrote RETRO.md from the six days and added the Day 6 entry here.
+
+Then ran the final checks on the deployed site at https://tokenwise-llm.vercel.app. `npm test` is 131 tests: 130 pass and the one skipped by default is the 2,754-combination sweep. Lint, typecheck and the production build are clean. Homepage, `/new`, `/results`, the share report, an unknown report id and the Open Graph image all return 200, and the share page still renders with an empty browser. Final mobile Lighthouse is 99/100/100/100 on the landing page, 98/100/100/100 on `/new`, 98/100/100/100 on `/results`, and 99/100/100/63 on the share page, where the SEO score is the intended `noindex`. The repo has 17 models from 6 providers, commits on all six calendar days, no tracked secrets or recordings, all 13 required docs at the root, and the demo and raw notes stay outside the repo. CI is green on the final commit.
+
+**Learned:** A trimmed or re-exported video cannot be checked by eye alone. The Drive upload came back at 2:19.37 instead of 2:20.84 and re-encoded at a higher bitrate, so I matched audio against the reference by sample correlation and frames by SSIM: the 1.47-second cut sat between 0:48.85 and 0:50.32, before and after it stayed in sync, and it removed the repeated tail without touching "319" or "downgrade". I also saw how far an audio replacement can go with the video stream copied: replacing one sentence and normalising the track left the video MD5 identical, but it cannot repair pixels that were already baked into the frames.
+
+**Stuck on:** Nothing blocking. Two cosmetic limits remain in the uploaded cut: two script lines ("Output tokens, 315 instead of 350. The tag clears as I edit." and "Every rate links to its source page.") were not spoken in the original voiceover, and the alert-email redaction overlay still sits over the confirmation for about 0.8 seconds after the green box replaces the form. The raw recording is gone, so fixing either means re-recording; neither affects a number, a link or the address redaction. The price-alert job is still manual by design, as ARCHITECTURE.md says.
+
+**Tomorrow:** Submit by 22:00. If the project continues, build the scheduled price-drop watcher behind the alert signup, replace the read-then-write spend check with the reserve-and-settle statement, and add component tests for the form and report.
+
 ## Assumptions
 
 - Meterline's committed-use discount is a flat 20% off list price, applied last.
