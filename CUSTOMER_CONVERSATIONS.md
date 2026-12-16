@@ -1,10 +1,8 @@
 # Customer Conversations
 
-Three real conversations with people who pay for LLM services, written up from my own notes the same day. A few hundred words each.
+Three real conversations with people who pay for LLM services, written up from my own notes the same day. A few hundred words each. Nothing here is invented.
 
-These are notes from my own conversations, written up the same day. Nothing here is invented.
-
-Recordings and chat exports stay private on my machine. They are gitignored and never published. Only the written notes below go in the repo, and names are initials unless the person was fine with the full name.
+Recordings and chat exports stay private on my machine. They are gitignored and never published. Only the notes below go in the repo. Names are included only where the person agreed to it.
 
 ---
 
