@@ -4,7 +4,7 @@
 
 Qualified savings surfaced per week: the total monthly savings across all reports that both showed more than $1,000 a month and ended with an email address.
 
-Daily active users is the wrong metric. This is a tool someone uses two or three times a year, at the moment a bill surprises them. A high DAU number would only mean people are coming back because they do not trust the first answer.
+Daily active users is the wrong metric. This is a tool someone uses two or three times a year, when a bill surprises them; a high DAU would only mean people distrust the first answer.
 
 Qualified savings connects the thing the product does (find real money) to the thing the business needs (a reason to book a call). A thousand reports that each save $20 is a worse week than thirty reports that each save $4,000.
 
@@ -21,19 +21,19 @@ Five events, no personal data:
 
 - `form_started` with the entry point (manual or plain English).
 - `report_shown` with the savings band, not the exact figure.
-- `assumptions_opened` when a reader expands the assumptions or opens a price source. The first engineer I spoke to said he would check eval parity, latency and data retention before believing any savings claim, so a report nobody checks is a report nobody believes.
+- `assumptions_opened` when a reader expands the assumptions or opens a price source. The first engineer I spoke to checks eval parity, latency and data retention before believing a savings claim, so a report nobody checks is a report nobody believes.
 - `email_submitted` with the report id.
 - `call_clicked` with the savings band.
 
-The savings band is enough to answer every question above without storing a company's spend next to their email.
+The band answers every question above without storing spend next to an email.
 
-One of those five is real today and four are not. A saved report is a row in `reports`, so every share is counted without a script, and an address submitted on a report is a `leads` row carrying that report id. The page-level events need a script and a privacy line before they go on, and the tool runs none, so a workload that is priced and never saved leaves no trace. That is deliberate for this build: the two numbers that matter most, shares and addresses, are already in the database.
+Only shares and addresses are measured today: a saved report is a `reports` row, and an address is a `leads` row with that report id. The page events need a script and privacy line, so a priced workload that is never saved leaves no trace.
 
 ## What would change my mind
 
-- After 500 reports, fewer than 10% show more than $1,000 a month. That means the engine is finding small change, and the product is aimed at the wrong size of team.
-- Email capture stays under 5% after the results page has been through two rounds of copy changes. That means people do not believe the number, and no amount of traffic fixes it.
-- Thirty high-savings reports produce zero calls. That means the call to action is wrong, or the savings are real but the buyer does not care.
-- More than 40% of reports end in "already efficient". That is either an honest market signal that most teams are fine, or the engine is too conservative. I would compare a sample by hand before deciding which.
+- After 500 reports, fewer than 10% show over $1,000 a month. That means the engine is finding small change, and the product is aimed at the wrong team.
+- Email capture stays under 5% after two rounds of results-page copy changes. People do not believe the number, and traffic will not fix that.
+- Thirty high-savings reports produce zero calls. Either the call to action is wrong, or the savings are real and the buyer does not care.
+- More than 40% of reports end "already efficient". That is either an honest market signal, or the engine is too conservative; I would check a sample by hand.
 
 One number would not change my mind: total visitors. Traffic without completed reports is noise.

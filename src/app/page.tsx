@@ -84,6 +84,24 @@ export default function Home() {
           </ul>
         </section>
 
+        <section
+          aria-labelledby="social-proof"
+          className="rounded-xl border border-slate-200 bg-white p-5"
+        >
+          <h2
+            id="social-proof"
+            className="text-xs font-semibold uppercase tracking-widest text-slate-500"
+          >
+            Social proof (mocked sample)
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-slate-700">
+            Built for teams spending $500 to $50,000 a month on LLM APIs.
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            Placeholder copy, not real customer data.
+          </p>
+        </section>
+
         <footer className="border-t border-slate-200 pt-6 text-xs text-slate-500">
           Built by Meterline. The calculator runs in your browser and keeps your
           draft on your device.

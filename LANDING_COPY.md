@@ -20,7 +20,11 @@ Small print: No login, no API keys. Describe the workload in a sentence, or type
 
 ## Social proof
 
-None on the page. There are no logos, customer names, quotes or user counts. The page explains who the tool is for instead.
+Mocked, and labelled as mocked on the page:
+
+"Built for teams spending $500 to $50,000 a month on LLM APIs."
+
+No logos, no invented company names, no fake quotes.
 
 ## How it works, three steps
 
