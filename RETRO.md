@@ -6,7 +6,7 @@ The hardest bug did not crash anything. The recommended plan and the top-three l
 
 That was the bug that mattered most because the whole product rests on one number being the same number everywhere. I put the plan and the options on the same pricer, then added an invariant over generated workloads so the disagreement cannot come back quietly. The full-grid run on 2026-12-14 walked 2,754 combinations and printed zero plans worse than today, zero plans off the first row of their own list and zero sum drift between the levers and the total.
 
-Two smaller bugs from the same week had the same lesson: check against the real thing, not the fixture. Gemini cache writes had been stored as a zero price, which would have invented a saving on every Gemini line; re-reading the provider page caught that a cache miss is billed as a cache write. A live intake test read "200k support tickets" as a daily figure and multiplied it by 30, turning a $40 line into a $1,200 one. Neither showed up until I compared real output with the source or the bill it was supposed to describe.
+Two smaller bugs from the same week had the same lesson: check against the real thing, not the fixture. Gemini cache writes had been stored as a zero price, which would have invented a saving on every Gemini line; re-reading the provider page caught that a cache miss is still billed at the input rate, so the write price is now the input price and a test rejects any caching model whose write price is zero. A live intake test read "200k support tickets" as a daily figure and multiplied it by 30, turning a $40 line into a $1,200 one. Neither showed up until I compared real output with the source or the bill it was supposed to describe.
 
 ## 2. A decision I reversed, and what changed my mind
 
