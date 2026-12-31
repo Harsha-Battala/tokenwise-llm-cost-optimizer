@@ -120,7 +120,6 @@ Also on the page, checked and not used:
 - gemini-2.5-flash-lite: input $0.10 / output $0.40, audio input $0.30 and audio read $0.03; cache read $0.01 plus $1.00 per 1M tokens per hour of storage; batch 50% off — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-12
 - gemini-decision-1: input $0.10 / output none, classification only, no Batch support — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-12
 - gemma-4: free on the free tier; the page lists no paid token, cache or tuning rate — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-12
-- Gemini 4 Argon: input $2 / output $0.10 - https://cloud.google.com/model-garden/pricing
 
 Notes: paid tier. The Gemini 4 models use implicit caching only and publish no separate write fee, so a miss is billed at the input rate; the engine stores that input price as the write price, because a zero would make misses free and invent a saving. From 2027-01-12, Gemini 4 writes cost 1.25x input with a 5-minute default TTL. Batch is 50% off where supported, which excludes Genie 4 and Decision 1. Thinking tokens bill at the output rate. Live, transcribe, TTS, image, video, music, embedding and robotics models are on the same page and out of scope here, as are search, maps and code-execution tool fees.
 

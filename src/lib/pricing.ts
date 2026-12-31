@@ -304,23 +304,6 @@ export const PRICING: readonly ProviderPricing[] = [
         sourceUrl: googleUrl,
         checkedOn: PRICING_CHECKED_ON,
       },
-      {
-        id: "Gemini 4 Argon",
-        provider: "google",
-        displayName: "Gemini 4 Argon",
-        lineup: "high",
-        tier:1,
-        inputPerMTok:0.2,
-        outputPerMTok:0.10,
-        cacheReadPerMTok:0.04,
-        cacheWritePerMTok:0.3,
-        batchDiscount:0.2,
-        caching: true,
-        batching: true,
-        batchStackWithCatching: false,
-        sourceUrl: googleUrl,
-        checkedOn: PRICING_CHECKED_ON,
-      },
     ],
   },
   {
@@ -489,7 +472,6 @@ export const PRICING: readonly ProviderPricing[] = [
       },
     ],
   },
-  
 ];
 
 export const ALL_MODELS: readonly ModelPricing[] = PRICING.flatMap(
